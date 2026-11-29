@@ -120,6 +120,7 @@ test('/churches/ shows the churches I photograph for, quote, name and face', asy
   // Tracie Long's review (2026-11-24): the second Crestview card, its videos line leading.
   await expect(card.nth(1).locator('blockquote')).toContainText('AMAZING videos');
   await expect(card.nth(1).locator('.rv-who b')).toHaveText('Tracie Long');
+  await expect(card.nth(1).locator('.rv-face')).toHaveAttribute('src', /tracie-long-96\.webp$/);
   await expect(card.nth(1).locator('a[href*="google.com/maps"]')).toHaveCount(1);
 });
 
