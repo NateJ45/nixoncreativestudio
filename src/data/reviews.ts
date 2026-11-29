@@ -36,7 +36,7 @@ export interface ReviewTotals {
 export const googleReviews: ReviewTotals = {
   platform: 'google',
   rating: 5.0,
-  count: 7,
+  count: 8,
   url: site.social.googleBusiness,
-  checked: '2026-11-20',
+  checked: '2026-11-29',
 };

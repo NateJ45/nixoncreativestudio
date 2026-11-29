@@ -59,6 +59,28 @@ export const QUOTES: StandaloneQuote[] = [
     paper: '#f3eee2',
     sectors: ['churches'],
   },
+  {
+    id: 'crestview-kids',
+    // Tracie's public Google review of the studio, copied from Google on 2026-11-29 (written
+    // 2026-11-24). Her double spaces and "our our" are hers. No face: none cleared for use yet.
+    quote:
+      'I work with Nixon Creative Studio a lot at Crestview Presbyterian Church.  He does a lot of the photography for our Children and Youth programs, especially for our special events like Festivals, special Sundays and Vacation Bible Schools.  He will then take what he shoots and create AMAZING videos from them.  His work really enhances not only our social media but also our our website and even our worship experiences.  I even had him do a personal photoshoot for me and the pictures came out wonderfully.  He is so friendly and creative and easy to work with.  I would recommend him for any organization and any project.',
+    name: 'Tracie Long',
+    title: 'Kids and Students, Crestview Presbyterian Church',
+    org: 'Crestview Presbyterian Church',
+    date: '2026-11-24',
+    highlight: 'He will then take what he shoots and create AMAZING videos from them.',
+    context: 'Photography and video for the children and youth programs',
+    source: {
+      platform: 'google',
+      url: 'https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2t0YVMwRllaVWhQU2tKSmRtOW1XSFZOYkdwNWFVRRAB!2m1!1s0x0:0x799871759370794f!3m1!1s2@1:CAIQACodChtycF9oOktaS0FYZUhPSkJJdm9mWHVNbGp5aUE%7C%7C',
+      rating: 5,
+    },
+    shots: ['film-trunk-engineer', 'vbs-relay', 'fair-story'],
+    accent: '#3b3a6e',
+    paper: '#f3eee2',
+    sectors: ['churches'],
+  },
 ];
 
 for (const q of QUOTES) {
