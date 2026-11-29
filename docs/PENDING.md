@@ -144,7 +144,8 @@ Orangeburg. The homepage shows Richard Burnett's (Theology Matters).
   stars and its Google link.
 - **Crestview again (2026-11-29):** Tracie Long's Google review (children and youth photography
   and video) is a second `quotes.ts` entry, so /churches shows two Crestview cards and the home
-  band one more slide. No face yet: add `photo` once she is happy for one to be used.
+  band one more slide. Her face (cropped from `portrait-bench`, her own shoot) went on with her OK
+  the same day.
 - **Still missing: Presbyterian Academy, MAS Monograms.** Those
   studies show no quote until a real one arrives. The ask is Nathan's to send
   (a short three-question email; it can be drafted for him, never sent for
