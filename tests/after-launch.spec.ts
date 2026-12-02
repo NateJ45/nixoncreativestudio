@@ -131,10 +131,11 @@ test.describe('Prices', () => {
     await expect(page.locator('[data-pick-go]')).toHaveText(/Start with\s+Signature/);
   });
 
-  test('care plans are cards on a phone, with the table hidden', async ({ page }) => {
+  test('care plans are cards, with the table in a fold', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/services/');
     await expect(page.locator('table.care')).toBeHidden();
+    await expect(page.locator('#compare summary')).toBeVisible();
     const cards = page.locator('.care-card');
     await expect(cards).toHaveCount(4);
     await expect(cards.first()).toBeVisible();
@@ -142,10 +143,12 @@ test.describe('Prices', () => {
     await expect(cards.last()).toContainText('Same business day replies');
   });
 
-  test('the care table fits a tablet with no sideways scroll', async ({ page }) => {
-    await page.setViewportSize({ width: 768, height: 1024 });
-    await page.goto('/services/');
-    await expect(page.locator('.care-card').first()).toBeHidden();
+  test('the care table fits a laptop with no sideways scroll, and scrolls in its box on a phone', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.goto('/services/#compare');
+    await expect(page.locator('.care-card').first()).toBeVisible();
     const box = page.locator('.tbox');
     await expect(box).toBeVisible();
     const over = await box.evaluate((el) => el.scrollWidth - el.clientWidth);
@@ -252,7 +255,8 @@ test.describe('With JavaScript off', () => {
     await page.goto('/');
     await expect(page.locator('[data-draw]')).toBeHidden();
     await page.goto('/services/');
-    await expect(page.locator('#pick')).toBeHidden();
+    await expect(page.locator('[data-pick]')).toBeHidden();
+    await expect(page.locator('.jump a[href="#pick"]')).toBeHidden();
   });
 
   test('a case study shows before and after in turn', async ({ page }) => {

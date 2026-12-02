@@ -18,8 +18,9 @@ test.describe('Prices', () => {
       const id = ((await a.getAttribute('href')) ?? '').slice(1);
       await expect(page.locator(`[id="${id}"]`), id).toHaveCount(1);
     }
-    await page.locator('.jump a[href="#why"]').click();
-    await expect(page.locator('details#why')).toHaveJSProperty('open', true);
+    // An address that points into a fold opens it.
+    await page.goto('/services/#compare');
+    await expect(page.locator('details#compare')).toHaveJSProperty('open', true);
   });
 
   test.describe('on a phone', () => {
@@ -34,10 +35,10 @@ test.describe('Prices', () => {
       // The rest are a list of headings.
       const toggle = page.getByRole('button', { name: 'What it costs over five years' });
       await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-      await expect(page.locator('#costs table')).toBeHidden();
+      await expect(page.locator('#costs .cost-bars')).toBeHidden();
       await toggle.click();
       await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-      await expect(page.locator('#costs table')).toBeVisible();
+      await expect(page.locator('#costs .cost-bars')).toBeVisible();
       const height = await page.evaluate(() => document.documentElement.scrollHeight);
       // Raised from 14000 in the clarity pass (Nov 2026): the open costs fold now carries the cost
       // bars, and the always-open care cards spell out edit time, rate and replies in words.
@@ -49,13 +50,15 @@ test.describe('Prices', () => {
       // stacked on a phone, so the always-open add-ons section is taller.
       // Raised to 19100 (Nov 2026): a ninth question, "Why only nine sites on the Work page?",
       // adds one closed FAQ row (about 22px over the old budget on CI).
-      expect(height).toBeLessThan(19100);
+      // Cut to 14000 (Dec 2026): the shorter page keeps its detail in folds, so a phone that opens
+      // the costs section scrolls about 11,000px, not 19,000.
+      expect(height).toBeLessThan(14000);
     });
 
     test('a jump link and an address open the fold they point into', async ({ page }) => {
       await page.goto('/services/');
       await page.locator('.jump a[href="#costs"]').click();
-      await expect(page.locator('#costs table')).toBeVisible();
+      await expect(page.locator('#costs .cost-bars')).toBeVisible();
       await page.goto('/services/#why-not');
       await expect(page.locator('#why-not')).not.toHaveClass(/shut/);
     });
@@ -80,7 +83,7 @@ test.describe('Prices', () => {
 
     test('the picker works once its fold is open', async ({ page }) => {
       await page.goto('/services/');
-      await page.getByRole('button', { name: /Three questions/ }).click();
+      await page.getByRole('button', { name: /Three questions, then a receipt/ }).click();
       const pick = page.locator('[data-pick]');
       await pick.getByRole('radio', { name: 'The essential pages' }).check();
       await pick.getByRole('radio', { name: 'A few pages' }).check();
@@ -94,7 +97,9 @@ test.describe('Prices', () => {
       });
       const page = await context.newPage();
       await page.goto('/services/');
-      await expect(page.locator('#costs table')).toBeVisible();
+      await expect(page.locator('#costs .cost-bars')).toBeVisible();
+      await expect(page.locator('#totals summary')).toBeVisible();
+      await expect(page.locator('#fit summary')).toBeVisible();
       await expect(page.locator('.mfold-btn')).toHaveCount(0);
       await context.close();
     });
@@ -144,7 +149,7 @@ test.describe('Prices', () => {
   });
 
   test('the care table reads from the plans', async ({ page }) => {
-    await page.goto('/services/');
+    await page.goto('/services/#compare');
     const heads = page.locator('table.care thead th');
     await expect(heads).toHaveCount(4);
     await expect(heads.first()).toContainText('$200');
@@ -186,12 +191,15 @@ test.describe('Prices', () => {
     for (const s of said.slice(1)) {
       expect(s).toContain('Fixes when something breaks, at no extra charge');
     }
+    await page.locator('#compare summary').click();
     await expect(page.locator('table.care caption')).toBeVisible();
   });
 
   test('every table has a visible caption', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/services/');
+    // The tables live in folds now: open them all, as print does.
+    await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
     for (const t of ['.fit-table', '.cost-table', 'table.care']) {
       await expect(page.locator(`${t} caption`), t).toBeVisible();
     }
@@ -298,7 +306,9 @@ test.describe('Prices', () => {
     expect(main).not.toMatch(/in your name|backup person|never locked out/i);
   });
 
-  test('the sounds-like-you table sits above the quiz, one row per sector', async ({ page }) => {
+  test('the sounds-like-you table is a fold in the estimate, one row per sector', async ({
+    page,
+  }) => {
     await page.goto('/services/');
     const rows = page.locator('.fit-table tbody tr');
     await expect(rows).toHaveCount(4);
@@ -306,13 +316,14 @@ test.describe('Prices', () => {
     for (const href of ['/churches/', '/schools/', '/nonprofits/', '/small-business/']) {
       await expect(page.locator(`.fit-table a[href="${href}"]`)).toHaveCount(1);
     }
+    await expect(page.locator('#pick details#fit .fit-table')).toHaveCount(1);
     const fit = (await page.locator('#fit').boundingBox())!;
-    const pick = (await page.locator('#pick').boundingBox())!;
-    expect(fit.y).toBeLessThan(pick.y);
+    const receipt = (await page.locator('#pick .rcpt').boundingBox())!;
+    expect(fit.y).toBeGreaterThan(receipt.y);
   });
 
   test('the five-year sums are computed with year one hosting included', async ({ page }) => {
-    await page.goto('/services/');
+    await page.goto('/services/#totals');
     const rows = page.locator('.cost-table tbody tr');
     // Launch and Signature: Hosting only ($200 a year from year two), then care on top from month
     // one. Flagship has no Hosting-only row: custom tools need Care or Care+.
@@ -349,7 +360,7 @@ test.describe('Prices', () => {
   test('the platform question concedes first, and never claims custom saves money', async ({
     page,
   }) => {
-    await page.goto('/services/');
+    await page.goto('/services/#checks');
     const box = page.locator('#why-not');
     await expect(box.locator('h2')).toHaveText('Why not a cheaper platform?');
     await expect(box).toContainText('Choose a platform if');
@@ -363,7 +374,8 @@ test.describe('Prices', () => {
 
   test('the status board paragraph stays as written', async ({ page }) => {
     await page.goto('/services/');
-    const care = (await page.locator('#care').innerText()).replace(/\s+/g, ' ');
+    // It sits in the "How I keep watch on your site" fold, so read its words, open or shut.
+    const care = ((await page.locator('#watch').textContent()) ?? '').replace(/\s+/g, ' ');
     expect(care).toContain(
       'Every site I look after sits on one status board. It checks every 15 minutes that the site is up, and tracks how fast it answers, whether updates and backups ran, known security alerts in its software, and domain renewals where I manage the domain. If a site goes down, my phone tells me, so I usually know before you do.',
     );

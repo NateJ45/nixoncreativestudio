@@ -280,48 +280,8 @@
 }
 
 @media (min-width: 60rem) {
-  #photography {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: clamp(1.5rem, 2.5vw, 2.25rem);
-    align-content: start;
-  }
-  #photography .line {
-    grid-column: 1/-1;
-  }
-  #photography > p:not(.t-go) {
-    grid-column: 1;
-  }
-  #photography > .ticks {
-    grid-column: 2;
-    grid-row: 2 / span 3;
-  }
-  #photography > .t-go {
-    grid-column: 1;
-  }
   .pair-wide {
     grid-template-columns: minmax(0, 5fr) minmax(0, 2fr);
-  }
-}
-@media (min-width: 80rem) {
-  #photography {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  #photography > .line + p {
-    grid-column: 1;
-    grid-row: 2;
-  }
-  #photography > .line + p + p {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  #photography > .ticks {
-    grid-column: 3;
-    grid-row: 2;
-  }
-  #photography > .t-go {
-    grid-column: 1/-1;
-    grid-row: 3;
   }
 }
 
@@ -887,16 +847,6 @@
   padding-top: clamp(1.5rem, 2.4vw, 2rem);
   padding-bottom: clamp(1.5rem, 2.4vw, 2rem);
 }
-/* The smaller add-ons sit in one row under Photography and wrap on their own. */
-.addon-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: clamp(0.75rem, 1.4vw, 1.25rem);
-  margin-top: clamp(0.75rem, 1.4vw, 1.25rem);
-}
-.addon-row .line {
-  flex-wrap: wrap;
-}
 .addon-foot {
   max-width: 62ch;
   margin-top: clamp(1rem, 2vw, 1.5rem);
@@ -1357,10 +1307,15 @@
     transform: rotate(2.5deg);
   }
 }
-/* The picker needs its script, so with none there is no picker and no link to it. */
-html:not(.js) #pick,
+/* The questions and the receipt need their script, so with none they are gone, and so is the
+   chapter link. The section stays for its fold (which tier fits each kind of organization) and the
+   receipt's note pointing at the five-year table. */
+html:not(.js) #pick .pick-in,
 html:not(.js) .jump a[href='#pick'] {
   display: none;
+}
+html:not(.js) #pick .est-rows {
+  margin-top: 0.5rem;
 }
 .pick-go {
   gap: 0.25em;
@@ -1548,9 +1503,6 @@ html:not(.js) .jump a[href='#pick'] {
     text-transform: uppercase;
   }
 }
-.fit {
-  padding-bottom: 0;
-}
 
 /* The five-year sums. Numbers sit on the right, in figures that line up. */
 .cost-table thead th:not(:first-child),
@@ -1625,27 +1577,11 @@ html:not(.js) .jump a[href='#pick'] {
   margin-top: 1rem;
 }
 
-/* Why not a cheaper platform: concede on the left, what you can check on the right. */
-.why-not-in {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(1.75rem, 4vw, 4rem);
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
-}
 .why-not h3 {
   font-size: var(--type-h3);
   font-weight: 600;
   letter-spacing: -0.025em;
   line-height: 1.1;
-}
-.why-not-yes .ticks {
-  margin-top: 0.9rem;
-}
-.why-not-yes > p {
-  margin-top: 1rem;
-  color: var(--soft);
-  line-height: 1.45;
 }
 .checks {
   margin: 0.5rem 0 0;
@@ -1664,11 +1600,6 @@ html:not(.js) .jump a[href='#pick'] {
   margin: 0.2rem 0 0;
   color: var(--soft);
   line-height: 1.4;
-}
-@media (max-width: 60rem) {
-  .why-not-in {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 /* Behind the site: what the team sees, and what the numbers can say. */
@@ -2706,18 +2637,6 @@ html:not(.js) .reply-rows li {
   .tiers-sec {
     padding-bottom: clamp(1.5rem, 4vh, 3rem);
   }
-  /* "If this sounds like you" and the three questions are one chapter, so one panel. */
-  .sec.alt.fit {
-    margin-bottom: 0;
-    padding-bottom: 0;
-    border-radius: 1.75rem 1.75rem 0 0;
-  }
-  .sec.alt.picker {
-    margin-top: 0;
-    border-radius: 0 0 1.75rem 1.75rem;
-    /* Its own lit top edge would draw a line through the middle of the panel. */
-    box-shadow: none;
-  }
   .sec.folds {
     padding-top: 0;
   }
@@ -3255,130 +3174,171 @@ html:not(.js) .jump-prog {
 }
 
 /* ---------------------------------------------------------------------------
-   How it works, pinned. From 62rem, with script and motion allowed, the four
-   steps are a ruled list down the left and one drawing stays on screen beside
-   them, building a step at a time as you read (prices-steps.js). Everywhere
-   else the drawing is not shown and the steps are the four cards above.
+   The shorter page (2026-12-02). Folds that sit inside a section, the
+   estimate's numbered questions, platform or me side by side, the add-on menu
+   and four care cards at every width. Tokens only.
    --------------------------------------------------------------------------- */
-.how-draw {
-  display: none;
+
+/* A fold inside a section keeps an h3 (the section has the h2), set like the page's own fold rows. */
+.fold summary > h3 {
+  font: 600 clamp(1.0625rem, 1.4vw, 1.25rem) / 1.25 var(--display);
+  letter-spacing: -0.018em;
+  transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
-@media screen and (min-width: 62rem) and (prefers-reduced-motion: no-preference) {
-  .js .how-in {
-    display: grid;
-    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-    column-gap: clamp(2.5rem, 6vw, 6rem);
-    align-items: start;
+.fold summary:hover > h3 {
+  transform: translateX(0.25rem);
+}
+.care-cards + .rate-line {
+  margin-top: clamp(1rem, 2vw, 1.5rem);
+}
+/* The steps are cards now, so the band closes under them before the fold rows start. */
+.sec.tight#how {
+  padding-bottom: clamp(2rem, 4.4vh, 3.5rem);
+}
+.est-rows {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: clamp(1.75rem, 3vw, 2.5rem);
+}
+/* A wide table inside a fold scrolls in its own box; it never widens the page. */
+.est-rows .fold {
+  min-width: 0;
+}
+.est-rows .fold-in > :first-child {
+  margin-top: 0.25rem;
+}
+
+/* The estimate: each question gets its number, so three questions read as three steps. */
+.pick-n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-right: 0.55rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--ground);
+  font: 600 0.875rem/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  vertical-align: 0.1em;
+}
+.estimate .rcpt {
+  margin-top: clamp(1.75rem, 3.5vw, 2.75rem);
+}
+
+/* Platform or me: two columns with an "or" between them, the case for each in the same few lines. */
+.vs {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  align-items: stretch;
+}
+@media (min-width: 52rem) {
+  .vs {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   }
-  .js .how .steps {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    margin: 0;
-    padding-bottom: 18vh;
+}
+.vs-col {
+  padding: clamp(1.5rem, 2.6vw, 2.25rem);
+  border-radius: 1.25rem;
+  background: var(--card);
+  box-shadow:
+    var(--rim),
+    0 1px 2px rgba(0, 0, 0, 0.05),
+    0 22px 40px -28px rgba(0, 0, 0, 0.3);
+}
+.vs-col h3 {
+  margin: 0 0 1rem;
+  font-size: var(--type-h3);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+.vs-me h3 {
+  font-weight: 700;
+}
+.vs-or {
+  align-self: center;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--ground);
+  font: 600 1rem/1 var(--display);
+}
+.vs-note {
+  max-width: 62ch;
+  margin-top: clamp(1rem, 2vw, 1.5rem);
+  color: var(--soft);
+}
+
+/* The add-on menu: one ruled row per extra, the name and its price on one line. */
+.menu {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+.menu .addon {
+  display: grid;
+  gap: 0.4rem;
+  padding: clamp(1rem, 2vw, 1.4rem) 0;
+  border-top: 1px solid var(--line);
+}
+.menu .line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+}
+.menu .addon h3 {
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: -0.018em;
+}
+.menu .addon > p {
+  max-width: 62ch;
+  color: var(--soft);
+}
+.menu .amt {
+  font: 600 clamp(1.0625rem, 1.4vw, 1.25rem) / 1.2 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.menu-lead h3 {
+  font-size: var(--type-h3);
+}
+.menu .t-go {
+  margin-top: 0.4rem;
+}
+
+/* Care: the four cards at every width, the full table in its fold. */
+.care-cards {
+  display: grid;
+  gap: 1rem;
+  margin: clamp(1.25rem, 2.5vw, 2rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 40rem) {
+  .care-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  /* A step is a ruled row with room round it, so each one is read on its own. */
-  .js .how .steps li,
-  .js .how .steps li:hover {
-    min-height: 44vh;
-    padding: 1.5rem 0 3rem 4.5rem;
-    border-radius: 0;
-    border-top: 1px solid var(--line);
-    background: none;
-    box-shadow: none;
-    transform: none;
+}
+@media (min-width: 72rem) {
+  .care-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .js .how .steps li::before {
-    left: 0;
-    top: 1.35rem;
-    padding: 0;
-    background: none;
-    font-size: clamp(2.5rem, 4vw, 3.5rem);
-    color: var(--soft);
-    transition: color 0.3s var(--ease);
-  }
-  .js .how .steps li.at::before {
-    color: var(--accent);
-  }
-  .js .how .steps li::after,
-  .js .how .steps .st-ic {
-    display: none;
-  }
-  .js .how .steps h3 {
-    font-size: var(--type-h2);
-  }
-  .js .how .steps p {
-    max-width: 34rem;
-    margin-top: 1rem;
-    font-size: clamp(1.0625rem, 1.25vw, 1.1875rem);
-  }
-  .js .how-draw {
-    position: sticky;
-    top: calc(50vh - min(21rem, 38vh));
+}
+.care-cards .care-card {
+  max-width: none;
+  margin: 0;
+}
+@media (max-width: 47.99rem) {
+  .fold .tbox {
     display: block;
-  }
-  .how-card {
+    /* Holds the positioned marks inside the table, so they scroll with it and never widen the page. */
     position: relative;
-    padding: clamp(1.25rem, 2vw, 2rem);
-    border-radius: 1.5rem;
-  }
-  .how-card svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-height: min(42rem, 76vh);
-  }
-  /* The step you are on, in the corner, the way a card is lettered. */
-  .how-n {
-    position: absolute;
-    right: 1.5rem;
-    top: 1.15rem;
-    font: 600 1.5rem/1 var(--display);
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
-    color: var(--soft);
-  }
-  .how-card path {
-    fill: none;
-    stroke: var(--ink);
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
-    transition: stroke 0.3s var(--ease);
-  }
-  /* The icons are drawn at four times their size, so their stroke is a quarter of the line's. */
-  .how-card .hw-ic path {
-    stroke-width: 0.5;
-  }
-  .how-card .hw-c {
-    stroke: var(--soft);
-    stroke-width: 1.25;
-  }
-  .how-card g.now path {
-    stroke: var(--accent);
-  }
-  /* Only while the script is driving are the lines held back. */
-  .how-live path {
-    stroke-dashoffset: 1;
-  }
-}
-/* Tied to the scroll where the browser can (prices-steps.js adds .how-css and gives each line its
-   stretch, --hw-a to --hw-b): the browser draws each line in step with the scroll. Elsewhere the
-   script draws them as before. */
-@supports (animation-timeline: scroll()) {
-  @media screen and (min-width: 62rem) and (prefers-reduced-motion: no-preference) {
-    .how-css path {
-      animation: how-line linear both;
-      animation-timeline: scroll(root block);
-      animation-range: var(--hw-a) var(--hw-b);
-    }
-  }
-}
-@keyframes how-line {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
   }
 }

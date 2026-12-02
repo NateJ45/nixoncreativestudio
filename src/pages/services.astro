@@ -10,6 +10,15 @@
    tests/metadata.spec.ts checks every JSON-LD offer is printed on the page, and
    the FAQPage is built from the same list the page renders.
 
+   The page reads as a short path (rebuilt 2026-12-02, it was 22 screens): the
+   tiers, then "Your estimate" (three questions that print onto the live receipt),
+   five years as bars, platform or me side by side, behind the site, examples, an
+   add-on menu, four care cards, How it works as one row of steps, and the FAQ.
+   Detail that only some readers want (which tier fits each kind of organization,
+   every five-year total, five things to check, the care table line by line, reply
+   times, the status board) is in a fold under its section: closed on screen, open
+   in print, opened by any link into it.
+
    src/scripts/prices.js adds the motion: three questions that suggest a tier (its
    card's stub tears off on the way to /contact), the tiers that lift, the folding
    rows, a cost table row sent to the receipt, the cost bars at 1, 3 and 5 years,
@@ -23,9 +32,8 @@
    what it costs, its back what I take on and what is included. With no script
    the two faces are one open card, exactly as before. A tier or care plan picked
    anywhere is marked across the page (prices-plan.js; the hidden "Your pick"
-   tags are in the markup here). From 62rem "How it works" is a list beside one
-   drawing that builds as you scroll (prices-steps.js); below that, under reduced
-   motion and with no script it is the four cards.
+   tags are in the markup here). "How it works" is four cards in one row joined by a
+   hairline that runs from step to step as it comes on screen; on a phone they stack.
    ============================================================================ */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/pages/prices.css';
@@ -276,15 +284,13 @@ const heading = `What I do, and <b>what it costs.</b>`;
   <nav class="jump" aria-label="On this page" data-chapters>
     <div class="jump-row dw-seg">
       <span class="dw-pill" data-pill aria-hidden="true"></span>
-      <a href="#fit">Help me choose</a>
-      <a href="#costs">Five-year costs</a>
+      <a href="#pick">Your estimate</a>
+      <a href="#costs">Five years</a>
       <a href="#why-not">Why not a platform</a>
       <a href="#behind">Behind the site</a>
       <a href="#add-ons">Add-ons</a>
       <a href="#care">Care plans</a>
       <a href="#how">How it works</a>
-      <a href="#every-build">In every build</a>
-      <a href="#why">Why one person</a>
       <a href="#faq">Questions</a>
     </div>
     <span class="jump-prog" aria-hidden="true">
@@ -398,60 +404,29 @@ const heading = `What I do, and <b>what it costs.</b>`;
     </div>
   </section>
 
-  <section class="sec tight fit alt" data-mfold id="fit" aria-labelledby="fit-h">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 id="fit-h">If this sounds like you</h2>
-        <p>Find your kind of organization, then the description closest to where you are today.</p>
-      </div>
-      <table class="fit-table">
-        <caption class="tcap">
-          Which tier usually fits a church, a school, a nonprofit and a small business
-        </caption>
-        <thead>
-          <tr>
-            <td></td>
-            {situationCols.map(({ tier }) => (
-              <th scope="col">
-                <a href={`#${tier.name.toLowerCase()}`}>{tier.name}</a>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {SITUATIONS.map((row) => (
-            <tr>
-              <th scope="row">
-                <a href={sectorPagePath(row.sector)}>{row.label}</a>
-              </th>
-              {situationCols.map(({ key, tier }) => (
-                <td data-tier-name={tier.name}>{row[key]}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p class="after">
-        These are starting points, and none of them is a promise about what your site will do. Tell
-        me about yours and I'll tell you which tier fits, including if none does.
-      </p>
-    </div>
-  </section>
-
-  <section class="sec tight picker alt" data-mfold id="pick" aria-labelledby="pick-h">
+  {/* Your estimate. The three questions suggest a tier, and the answer prints straight onto the
+      live receipt below them (prices.js calls setPlan, and the receipt listens with onPlan). The
+      receipt's own controls fine-tune it. "Which tier usually fits" sits in a fold under it:
+      closed on screen, open in print, and opened by any link to #fit. */}
+  <section class="sec tight picker estimate alt" data-mfold id="pick" aria-labelledby="pick-h">
     <div class="wrap">
       <div class="pick-in">
         <div class="pick-qs">
-          <p class="label">Not sure yet</p>
+          <p class="label">Your estimate</p>
           <h2 id="pick-h">
-            Three questions to <b>suggest a tier.</b>
+            Three questions, <b>then a receipt.</b>
           </h2>
           <form data-pick data-tiers={JSON.stringify(pickTiers)}>
             {/* The questions and their answers are src/lib/tier-pick.ts, the list the dock's corner
                 card (TierPicker.astro) asks from too. */}
-            {QUESTIONS.map((q) => (
+            {QUESTIONS.map((q, n) => (
               <fieldset class="pick-q">
-                <legend>{q.ask}</legend>
+                <legend>
+                  <span class="pick-n" aria-hidden="true">
+                    {n + 1}
+                  </span>
+                  {q.ask}
+                </legend>
                 <div class="opts-row">
                   {q.options.map((o, v) => (
                     <label class="pick-o">
@@ -490,86 +465,65 @@ const heading = `What I do, and <b>what it costs.</b>`;
           </a>
         </div>
       </div>
+      <LiveReceipt />
+      <div class="rows est-rows">
+        <details class="fold" id="fit">
+          <summary>
+            <h3 id="fit-h">
+              Which tier usually fits a church, a school, a nonprofit or a business
+            </h3>
+            <i aria-hidden="true"></i>
+          </summary>
+          <div class="fold-a">
+            <div class="fold-in">
+              <table class="fit-table">
+                <caption class="tcap">
+                  Find your kind of organization, then the description closest to where you are
+                  today.
+                </caption>
+                <thead>
+                  <tr>
+                    <td></td>
+                    {situationCols.map(({ tier }) => (
+                      <th scope="col">
+                        <a href={`#${tier.name.toLowerCase()}`}>{tier.name}</a>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {SITUATIONS.map((row) => (
+                    <tr>
+                      <th scope="row">
+                        <a href={sectorPagePath(row.sector)}>{row.label}</a>
+                      </th>
+                      {situationCols.map(({ key, tier }) => (
+                        <td data-tier-name={tier.name}>{row[key]}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p class="after">
+                These are starting points, and none of them is a promise about what your site will
+                do. Tell me about yours and I'll tell you which tier fits, including if none does.
+              </p>
+            </div>
+          </div>
+        </details>
+      </div>
     </div>
   </section>
 
+  {/* Five years at a glance: the bars, with 1, 3 or 5 years to pick, carry the sums. The full table
+      (every tier, Hosting only and with care) is a fold under them, its "Show on the receipt"
+      buttons sending a row up to the receipt in the section above. */}
   <section class="sec tight costs" data-mfold id="costs" aria-labelledby="costs-h">
     <div class="wrap">
       <div class="sec-head">
         <h2 id="costs-h">What it costs over five years</h2>
-        <p>The sum a treasurer will do anyway, so here it is.</p>
+        <p>The sum a treasurer will do anyway. Pick a number of years and watch it add up.</p>
       </div>
-      <table class="cost-table">
-        <caption class="tcap">
-          {`What each tier costs in total, from its starting price. Prices as of ${pricesAsOf}.`}
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Tier, and what you pay after launch</th>
-            <th scope="col">First year, build and hosting</th>
-            <th scope="col">Total after 3 years</th>
-            <th scope="col">Total after 5 years</th>
-          </tr>
-        </thead>
-        {costs.map((c) => (
-          <tbody>
-            {c.rows.map((r, j) => (
-              <tr
-                class:list={{ 'with-care': j > 0 }}
-                data-row-tier={c.tier.name}
-                data-row-plan={r.plan.name}
-              >
-                <th scope="row">
-                  <b>{c.tier.name}</b>
-                  <i class="yours-tag" data-yours-tag hidden>
-                    Your pick
-                  </i>
-                  <span>
-                    {r.withCare
-                      ? `Plus ${r.plan.name}, ${r.plan.price} ${perUnit(r.plan.period)}, on top of ${hosting.name}`
-                      : `${hosting.name} only, ${hosting.price} ${perUnit(hosting.period)} from year two`}
-                  </span>
-                  {j === 0 && c.tier.needsCare && (
-                    <span class="t-need">
-                      Custom tools need {c.tier.needsCare} or {carePlus.name}.
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    class="row-send"
-                    data-send-tier={c.tier.name}
-                    data-send-plan={r.plan.name}
-                    data-send-label={rowName(c.tier.name, r)}
-                    aria-pressed={onReceipt(c.tier.name, r.plan.name) ? 'true' : 'false'}
-                  >
-                    Show on the receipt
-                    <span class="vh">
-                      {`for ${rowName(c.tier.name, r)}, ${yearsWord(barYears)}`}
-                    </span>
-                  </button>
-                </th>
-                <td data-label="First year" data-roll>
-                  {money(r.yearOne)}
-                </td>
-                <td data-label="After 3 years" data-roll>
-                  {money(r.threeYears)}
-                </td>
-                <td data-label="After 5 years" data-roll>
-                  {money(r.fiveYears)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        ))}
-      </table>
-      <p class="after">
-        How I worked these out: each tier's starting price, which is a one-time build cost. Year one
-        hosting is included, so {hosting.name} is billed from year two. A care plan is an add-on on
-        top of {hosting.name}, billed every month from launch. On {hosting.name} only, you make
-        every change yourself. Any tier can take any care plan; these are the usual pairings. A
-        build that lands higher in its range adds the difference. Photography, custom development,
-        or a paid Sanity plan if your team ever outgrows the free one, would be extra.
-      </p>
       <figure class="cost-bars" aria-labelledby="bars-cap" data-bars>
         <figcaption id="bars-cap" class="tcap">
           Where the money goes over 1, 3 or 5 years, with each tier's usual care plan
@@ -633,7 +587,90 @@ const heading = `What I do, and <b>what it costs.</b>`;
           ))}
         </ul>
       </figure>
-      <LiveReceipt />
+      <div class="rows est-rows">
+        <details class="fold" id="totals">
+          <summary>
+            <h3>Every total, Hosting only and with care, in one table</h3>
+            <i aria-hidden="true"></i>
+          </summary>
+          <div class="fold-a">
+            <div class="fold-in">
+              <table class="cost-table">
+                <caption class="tcap">
+                  {`What each tier costs in total, from its starting price. Prices as of ${pricesAsOf}.`}
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Tier, and what you pay after launch</th>
+                    <th scope="col">First year, build and hosting</th>
+                    <th scope="col">Total after 3 years</th>
+                    <th scope="col">Total after 5 years</th>
+                  </tr>
+                </thead>
+                {costs.map((c) => (
+                  <tbody>
+                    {c.rows.map((r, j) => (
+                      <tr
+                        class:list={{ 'with-care': j > 0 }}
+                        data-row-tier={c.tier.name}
+                        data-row-plan={r.plan.name}
+                      >
+                        <th scope="row">
+                          <b>{c.tier.name}</b>
+                          <i class="yours-tag" data-yours-tag hidden>
+                            Your pick
+                          </i>
+                          <span>
+                            {r.withCare
+                              ? `Plus ${r.plan.name}, ${r.plan.price} ${perUnit(r.plan.period)}, on top of ${hosting.name}`
+                              : `${hosting.name} only, ${hosting.price} ${perUnit(hosting.period)} from year two`}
+                          </span>
+                          {j === 0 && c.tier.needsCare && (
+                            <span class="t-need">
+                              Custom tools need {c.tier.needsCare} or {carePlus.name}.
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            class="row-send"
+                            data-send-tier={c.tier.name}
+                            data-send-plan={r.plan.name}
+                            data-send-label={rowName(c.tier.name, r)}
+                            aria-pressed={onReceipt(c.tier.name, r.plan.name) ? 'true' : 'false'}
+                          >
+                            Show on the receipt
+                            <span class="vh">
+                              {`for ${rowName(c.tier.name, r)}, ${yearsWord(barYears)}`}
+                            </span>
+                          </button>
+                        </th>
+                        <td data-label="First year" data-roll>
+                          {money(r.yearOne)}
+                        </td>
+                        <td data-label="After 3 years" data-roll>
+                          {money(r.threeYears)}
+                        </td>
+                        <td data-label="After 5 years" data-roll>
+                          {money(r.fiveYears)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                ))}
+              </table>
+              <p class="after">
+                How I worked these out: each tier's starting price, which is a one-time build cost.
+                Year one hosting is included, so {hosting.name} is billed from year two. A care plan
+                is an add-on on top of {hosting.name}, billed every month from launch. On{' '}
+                {hosting.name} only, you make every change yourself. Any tier can take any care
+                plan; these are the usual pairings. A build that lands higher in its range adds the
+                difference. Photography, custom development, or a paid Sanity plan if your team ever
+                outgrows the free one, would be extra.
+              </p>
+            </div>
+          </div>
+        </details>
+      </div>
       <p class="costs-go">
         <a class="chip" href="/one-page/">
           One-page summary for a board or committee
@@ -642,6 +679,9 @@ const heading = `What I do, and <b>what it costs.</b>`;
     </div>
   </section>
 
+  {/* This or that: the honest case for a platform beside the case for a custom build, an "or"
+      between them, then the five questions worth asking either way in a fold. It concedes first and
+      never claims custom saves money (services.spec.ts). */}
   <section class="sec tight why-not alt" data-mfold id="why-not" aria-labelledby="why-not-h">
     <div class="wrap">
       <div class="sec-head">
@@ -651,8 +691,8 @@ const heading = `What I do, and <b>what it costs.</b>`;
           cash than anything on this page, and I won't argue with that arithmetic.
         </p>
       </div>
-      <div class="why-not-in">
-        <div class="why-not-yes">
+      <div class="vs">
+        <div class="vs-col">
           <h3>Choose a platform if</h3>
           <ul class="ticks">
             <li>
@@ -663,56 +703,77 @@ const heading = `What I do, and <b>what it costs.</b>`;
               You want giving, email or booking on one bill, and the design limits don't bother you.
             </li>
           </ul>
-          <p>
-            I have built on one myself, for a church whose communications team wanted to own every
-            page. With me, things like giving and email are separate services with their own terms,
-            and I tell you what they cost before you commit.
-          </p>
         </div>
-        <div>
-          <h3 class="why-not-h">What you can check, whichever you choose</h3>
-          <dl class="checks">
-            <div>
-              <dt>Who does the work?</dt>
-              <dd>
-                On a platform, someone on your team fits your content into a template and keeps it
-                there. With me, I plan, design and build around your content, and your people edit
-                it afterward.
-              </dd>
-            </div>
-            <div>
-              <dt>Can you leave?</dt>
-              <dd>
-                Yes, fairly easily. I host the site and look after the code, and if you want to move
-                on, the code, content and documentation go with you to another developer and another
-                host. Leaving Squarespace or Wix usually means rebuilding the whole site somewhere
-                else.
-              </dd>
-            </div>
-            <div>
-              <dt>What happens when your web person moves on?</dt>
-              <dd>
-                Every build comes with an editor and a written guide, so the next staff member or
-                volunteer is not starting from nothing. Ask to see the guide, or the editor.
-              </dd>
-            </div>
-            <div>
-              <dt>Does it work for everyone?</dt>
-              <dd>
-                Every custom build is made to work for people with disabilities, and checked against
-                WCAG 2.2 AA, the current accessibility standard. Run a free accessibility checker on
-                this site, then on any site you are comparing.
-              </dd>
-            </div>
-            <div>
-              <dt>Who answers?</dt>
-              <dd>
-                You reach the person who built it, and the reply time is written into each care
-                plan.
-              </dd>
-            </div>
-          </dl>
+        <p class="vs-or" aria-hidden="true">
+          or
+        </p>
+        <div class="vs-col vs-me">
+          <h3>Choose me if</h3>
+          <ul class="ticks">
+            <li>You want the side your staff see every week built around how they work.</li>
+            <li>You want to be free to leave, with the code, content and guide going with you.</li>
+            <li>It has to work for everyone, checked against WCAG 2.2 AA.</li>
+            <li>You want to reach the person who built it, with a reply time in writing.</li>
+          </ul>
         </div>
+      </div>
+      <p class="vs-note">
+        I have built on a platform myself, for a church whose communications team wanted to own
+        every page. With me, things like giving and email are separate services with their own
+        terms, and I tell you what they cost before you commit.
+      </p>
+      <div class="rows est-rows">
+        <details class="fold" id="checks">
+          <summary>
+            <h3>Five things to check, whichever you choose</h3>
+            <i aria-hidden="true"></i>
+          </summary>
+          <div class="fold-a">
+            <div class="fold-in">
+              <dl class="checks">
+                <div>
+                  <dt>Who does the work?</dt>
+                  <dd>
+                    On a platform, someone on your team fits your content into a template and keeps
+                    it there. With me, I plan, design and build around your content, and your people
+                    edit it afterward.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Can you leave?</dt>
+                  <dd>
+                    Yes, fairly easily. I host the site and look after the code, and if you want to
+                    move on, the code, content and documentation go with you to another developer
+                    and another host. Leaving Squarespace or Wix usually means rebuilding the whole
+                    site somewhere else.
+                  </dd>
+                </div>
+                <div>
+                  <dt>What happens when your web person moves on?</dt>
+                  <dd>
+                    Every build comes with an editor and a written guide, so the next staff member
+                    or volunteer is not starting from nothing. Ask to see the guide, or the editor.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Does it work for everyone?</dt>
+                  <dd>
+                    Every custom build is made to work for people with disabilities, and checked
+                    against WCAG 2.2 AA, the current accessibility standard. Run a free
+                    accessibility checker on this site, then on any site you are comparing.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Who answers?</dt>
+                  <dd>
+                    You reach the person who built it, and the reply time is written into each care
+                    plan.
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </details>
       </div>
     </div>
   </section>
@@ -815,35 +876,29 @@ const heading = `What I do, and <b>what it costs.</b>`;
         <h2 id="addons-h">Add to any project</h2>
         <p>The extras people ask for most. Add any of them to a build, or book one on its own.</p>
       </div>
-      <div class="card panel keyed addon" id="photography">
-        <div class="line">
-          <h3>Photography</h3>
-          <p class="amt">
-            {photography.price}
-            <small>{photography.unit}</small>
+      {/* A menu, not a wall of cards: one ruled row per extra, name and price on one line, its note
+          under it. Photography leads, with its own link to ask. */}
+      <ul class="menu">
+        <li class="addon menu-lead" id="photography">
+          <div class="line">
+            <h3>Photography</h3>
+            <p class="amt">
+              {photography.price}
+              <small>{photography.unit}</small>
+            </p>
+          </div>
+          <p>
+            {photography.note} When the photographer and the designer are one person, the photos
+            match the layout instead of fighting it.
           </p>
-        </div>
-        <p>{photography.note}</p>
-        <p>
-          When the photographer and the designer are one person, the photos match the layout instead
-          of fighting it. Images arrive edited, sized for the web, and ready to use.
-        </p>
-        <ul class="ticks">
-          <li>On-site Sunday or weekday coverage</li>
-          <li>Headshots for team and staff</li>
-          <li>Photos of your building and the people in it</li>
-          <li>Edited images, sized for the web, delivered with the website</li>
-        </ul>
-        <p class="t-go">
-          <a class="cta" href="/contact/?service=photography">
-            {' '}
-            Ask about photography{' '}
-          </a>
-        </p>
-      </div>
-      <div class="addon-row">
+          <p class="t-go">
+            <a class="chip" href="/contact/?service=photography">
+              Ask about photography
+            </a>
+          </p>
+        </li>
         {otherAddOns.map((addOn) => (
-          <div class="card panel keyed addon">
+          <li class="addon">
             <div class="line">
               <h3>{addOn.name}</h3>
               <p class="amt">
@@ -852,9 +907,9 @@ const heading = `What I do, and <b>what it costs.</b>`;
               </p>
             </div>
             <p>{addOn.note}</p>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
       <p class="addon-foot">
         Need a full logo? I'll work with your designer, or help you find one. Not sure what you
         need? <a href="/contact/">Tell me about the project</a> and I'll say which of these are
@@ -872,23 +927,14 @@ const heading = `What I do, and <b>what it costs.</b>`;
         </p>
       </div>
       <p class="intro">
-        A website is not something you print once. Hosting, security fixes, web addresses and
-        security certificates keep moving, so every quote I send includes the cost after launch.
-        After year one, every live site pays {hosting.name}. Care is an add-on on top of it, billed
-        monthly from launch, for changes I make for you, routine software updates and faster
+        A website is not something you print once, so every quote I send includes the cost after
+        launch. After year one, every live site pays {hosting.name}. Care is an add-on on top of it,
+        billed monthly from launch, for changes I make for you, routine software updates and faster
         replies. Care never replaces {hosting.name}.
       </p>
-      <p class="intro">
-        Every site I look after sits on one status board. It checks every 15 minutes that the site
-        is up, and tracks how fast it answers, whether updates and backups ran, known security
-        alerts in its software, and domain renewals where I manage the domain. If a site goes down,
-        my phone tells me, so I usually know before you do.
-      </p>
-      <ClientWeeks />
-      <p class="intro rate-line">
-        <b>{rateLine}</b> New features and custom tools are custom development, at{' '}
-        {money(customWorkRate)} an hour, and I quote them in writing first.
-      </p>
+      {/* Four plans, four cards, at every width: the price, who it suits and the three things that
+          differ. The line-by-line comparison, the reply order and how I watch a site are folds
+          under them. */}
       <ul class="care-cards">
         {carePlans.map((c) => (
           <li class="card keyed care-card" data-yours-plan={c.name}>
@@ -920,84 +966,122 @@ const heading = `What I do, and <b>what it costs.</b>`;
                 <dd>{c.support}</dd>
               </div>
             </dl>
-            <ul class="ticks">
-              {c.features.map((f) => (
-                <li>{f}</li>
-              ))}
-            </ul>
           </li>
         ))}
       </ul>
-      <div class="card tbox">
-        <table class="care">
-          <caption class="tcap">
-            {`${hosting.name} and the three care plans, compared. Prices as of ${pricesAsOf}.`}
-          </caption>
-          <thead>
-            <tr>
-              <td class="corner"></td>
-              {carePlans.map((c) => (
-                <th scope="col" data-yours-plan={c.name}>
-                  <span class="yours-tag" data-yours-tag hidden>
-                    Your pick
-                  </span>
-                  <span class="pl">{c.name}</span>
-                  <span class="amt">
-                    {c.price}
-                    <small>{perUnit(c.period)}</small>
-                  </span>
-                  {c.addOn ? (
-                    <span class="care-on">on top of {hosting.name}</span>
-                  ) : (
-                    <span class="care-on">free in year one</span>
-                  )}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">Who it's for</th>
-              {carePlans.map((c) => (
-                <td>{c.who}</td>
-              ))}
-            </tr>
-            <tr>
-              <th scope="row">Changes I make for you each month</th>
-              {carePlans.map((c) => (
-                <td class="v">{c.edits}</td>
-              ))}
-            </tr>
-            <tr>
-              <th scope="row">Rate for extra changes</th>
-              {carePlans.map((c) => (
-                <td class="v">{`${money(c.rate)} an hour`}</td>
-              ))}
-            </tr>
-            <tr>
-              <th scope="row">Replies, and when something breaks</th>
-              {carePlans.map((c) => (
-                <td>{c.support}</td>
-              ))}
-            </tr>
-            {careRows.map((row) => (
-              <tr>
-                <th scope="row">{row.name}</th>
-                {row.has.map((y) => (
-                  <td class={y ? 'y' : 'n'}>{y ? 'Included' : 'Not included'}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <ReplyOrder />
-      <p class="after">
-        {lightCare.name} minutes carry over for three months; {care.name} and {carePlus.name} hours
-        do not. A fix means something that stopped working. Anything new, or beyond your plan, is
-        quoted in writing first. Sites with custom tools need {care.name} or {carePlus.name}. Change
-        or cancel with 30 days notice.
+      <p class="intro rate-line">
+        <b>{rateLine}</b> New features and custom tools are custom development, at{' '}
+        {money(customWorkRate)} an hour, and I quote them in writing first.
       </p>
+      <div class="rows est-rows">
+        <details class="fold" id="compare">
+          <summary>
+            <h3>Compare the plans line by line</h3>
+            <i aria-hidden="true"></i>
+          </summary>
+          <div class="fold-a">
+            <div class="fold-in">
+              <div class="card tbox">
+                <table class="care">
+                  <caption class="tcap">
+                    {`${hosting.name} and the three care plans, compared. Prices as of ${pricesAsOf}.`}
+                  </caption>
+                  <thead>
+                    <tr>
+                      <td class="corner"></td>
+                      {carePlans.map((c) => (
+                        <th scope="col" data-yours-plan={c.name}>
+                          <span class="yours-tag" data-yours-tag hidden>
+                            Your pick
+                          </span>
+                          <span class="pl">{c.name}</span>
+                          <span class="amt">
+                            {c.price}
+                            <small>{perUnit(c.period)}</small>
+                          </span>
+                          {c.addOn ? (
+                            <span class="care-on">on top of {hosting.name}</span>
+                          ) : (
+                            <span class="care-on">free in year one</span>
+                          )}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">Who it's for</th>
+                      {carePlans.map((c) => (
+                        <td>{c.who}</td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <th scope="row">Changes I make for you each month</th>
+                      {carePlans.map((c) => (
+                        <td class="v">{c.edits}</td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <th scope="row">Rate for extra changes</th>
+                      {carePlans.map((c) => (
+                        <td class="v">{`${money(c.rate)} an hour`}</td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <th scope="row">Replies, and when something breaks</th>
+                      {carePlans.map((c) => (
+                        <td>{c.support}</td>
+                      ))}
+                    </tr>
+                    {careRows.map((row) => (
+                      <tr>
+                        <th scope="row">{row.name}</th>
+                        {row.has.map((y) => (
+                          <td class={y ? 'y' : 'n'}>{y ? 'Included' : 'Not included'}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p class="after">
+                {lightCare.name} minutes carry over for three months; {care.name} and{' '}
+                {carePlus.name} hours do not. A fix means something that stopped working. Anything
+                new, or beyond your plan, is quoted in writing first. Sites with custom tools need{' '}
+                {care.name} or {carePlus.name}. Change or cancel with 30 days notice.
+              </p>
+            </div>
+          </div>
+        </details>
+        <details class="fold" id="replies">
+          <summary>
+            <h3>How soon you hear back</h3>
+            <i aria-hidden="true"></i>
+          </summary>
+          <div class="fold-a">
+            <div class="fold-in">
+              <ReplyOrder />
+            </div>
+          </div>
+        </details>
+        <details class="fold" id="watch">
+          <summary>
+            <h3>How I keep watch on your site</h3>
+            <i aria-hidden="true"></i>
+          </summary>
+          <div class="fold-a">
+            <div class="fold-in">
+              <p class="intro">
+                Every site I look after sits on one status board. It checks every 15 minutes that
+                the site is up, and tracks how fast it answers, whether updates and backups ran,
+                known security alerts in its software, and domain renewals where I manage the
+                domain. If a site goes down, my phone tells me, so I usually know before you do.
+              </p>
+              <ClientWeeks />
+            </div>
+          </div>
+        </details>
+      </div>
     </div>
   </section>
 
@@ -1007,6 +1091,9 @@ const heading = `What I do, and <b>what it costs.</b>`;
         <h2 id="how-h">How it works</h2>
       </div>
       <div class="how-in">
+        {/* One journey, left to right: four cards joined by a hairline that runs from step to step as
+            the list comes on screen (prices.js), each icon drawing as its step lights. On a phone
+            the cards stack. */}
         <ol class="steps" data-steps>
           <li>
             {/* A conversation: two speech bubbles. */}
@@ -1071,56 +1158,6 @@ const heading = `What I do, and <b>what it costs.</b>`;
             </p>
           </li>
         </ol>
-        {/* The one drawing. The same four icons as the cards, four times the size, joined by a
-          hairline: conversation, plan, design and build, launch. Decoration only (the steps are
-          the list beside it), so it is aria-hidden, and it only shows from 62rem with script and
-          motion allowed (prices.css). prices-steps.js draws each stretch as its step is read;
-          left alone, every line is simply drawn. */}
-        <div class="how-draw" aria-hidden="true" data-how-draw>
-          <div class="card how-card">
-            <span class="how-n" data-how-n>
-              1
-            </span>
-            <svg viewBox="0 0 400 452" focusable="false">
-              <g data-step="0">
-                <g class="hw-ic" transform="translate(36 28) scale(4)">
-                  <path
-                    d="M4 4.5h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-3.500 3v-3H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z"
-                    pathLength="1"
-                  ></path>
-                  <path
-                    d="M18.500 8.500H20a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v3l-3.500-3H12"
-                    pathLength="1"
-                  ></path>
-                </g>
-              </g>
-              <g data-step="1">
-                <path class="hw-c" d="M128 80C196 80 204 144 282 144" pathLength="1"></path>
-                <g class="hw-ic" transform="translate(262 96) scale(4)">
-                  <path d="M6 2.500h8.500l4 4v15H6z" pathLength="1"></path>
-                  <path d="M14.500 2.500v4h4" pathLength="1"></path>
-                  <path d="M9 11.500h6.500M9 15h6.500M9 18.500h4" pathLength="1"></path>
-                </g>
-              </g>
-              <g data-step="2">
-                <path class="hw-c" d="M310 186C310 250 220 266 134 266" pathLength="1"></path>
-                <g class="hw-ic" transform="translate(44 218) scale(4)">
-                  <path d="M2.500 4.500h19v15h-19z" pathLength="1"></path>
-                  <path d="M2.500 8.500h19" pathLength="1"></path>
-                  <path d="M6 12h5.500v4H6z" pathLength="1"></path>
-                  <path d="M14.500 12.500h3.500M14.500 15.500h3.500" pathLength="1"></path>
-                </g>
-              </g>
-              <g data-step="3">
-                <path class="hw-c" d="M92 300C92 380 180 416 278 416" pathLength="1"></path>
-                <g class="hw-ic" transform="translate(256 330) scale(4)">
-                  <path d="M5.500 21.500v-18" pathLength="1"></path>
-                  <path d="M5.500 4h12l-2.750 4.250L17.500 12.500h-12" pathLength="1"></path>
-                </g>
-              </g>
-            </svg>
-          </div>
-        </div>
       </div>
     </div>
   </section>
