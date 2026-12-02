@@ -1,15 +1,13 @@
 /* Prices: the three questions that suggest a tier, the tiers that lift, the folding rows, the live
    receipt, the weeks strip in the care section and the step icons in How it works.
 
-   Four smaller files sit beside this one and are loaded from here: prices-plan.js (the tier and
+   Three smaller files sit beside this one and are loaded from here: prices-plan.js (the tier and
    care plan the visitor picked, marked across the page), prices-turn.js (the tier cards turn
-   over), prices-chapters.js (the sticky chapter bar) and prices-steps.js (How it works as a pinned
-   drawing on a wide screen). */
+   over) and prices-chapters.js (the sticky chapter bar). */
 import { ui } from './kit.js';
 import { receipt, receiptLines, usd, yearsWord } from '../lib/receipt';
 import { QUESTIONS, suggestTier, whyLine } from '../lib/tier-pick';
 import { onPlan, planFromUrl, setPlan } from './prices-plan.js';
-import { stepsPinned } from './prices-steps.js';
 import './prices-turn.js';
 import './prices-chapters.js';
 var reduce = ui.reduce,
@@ -714,7 +712,7 @@ if (rc) {
     if (e.target.name === 'r-tier' || e.target.name === 'r-plan') tellPlan();
   });
   /* A pick made somewhere else on the page: the form follows it quietly (no print, no sound, the
-     receipt may be far off screen). A plan the tier cannot take is left to update(), which moves
+     receipt may be far off screen), except an answer to the three questions just above it. A plan the tier cannot take is left to update(), which moves
      to the nearest one it can, exactly as it does for a click. */
   onPlan(function (p, source) {
     if (source === 'receipt') return;
@@ -725,7 +723,8 @@ if (rc) {
       pl.disabled = false;
       pl.checked = true;
     }
-    if (t || pl) update(false);
+    /* The three questions sit right above the receipt now, so their answer prints on it. */
+    if (t || pl) update(source === 'picker');
   });
   /* Radios and the scrubber can come back set after a reload or Back, so the receipt is rebuilt from them. */
   update(false);
@@ -976,10 +975,9 @@ if (weeksEl && !reduce && 'IntersectionObserver' in window) {
 
 /* How it works: as the list arrives, each step's stretch of hairline runs to it and its icon draws, in
    order, the one drawing in the blue. Same rule as the weeks: only from below the screen, never under
-   reduced motion. A step folded away on a phone has no box, so it is simply drawn. From 62rem the
-   steps sit beside one pinned drawing instead (prices-steps.js), and this stands down. */
+   reduced motion. A step folded away on a phone has no box, so it is simply drawn. */
 var stepsEl = doc.querySelector('[data-steps]');
-if (stepsEl && !reduce && 'IntersectionObserver' in window && !stepsPinned()) {
+if (stepsEl && !reduce && 'IntersectionObserver' in window) {
   if (stepsEl.getBoundingClientRect().top > innerHeight) {
     var stepLis = all('li', stepsEl);
     stepsEl.classList.add('st-wait');

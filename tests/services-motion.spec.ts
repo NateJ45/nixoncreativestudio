@@ -21,7 +21,7 @@ const VIEWS = [
 
 test.describe('/services motion', () => {
   test('the cost bars at 1, 3 and 5 years print the cost table totals', async ({ page }) => {
-    await page.goto('/services/');
+    await page.goto('/services/#totals');
     const rows = page.locator('.cost-table tbody tr');
     for (const view of VIEWS) {
       await page.locator(`input[name="bars-years"][value="${view.years}"]`).check({ force: true });
@@ -65,7 +65,7 @@ test.describe('/services motion', () => {
   });
 
   test('a cost table row goes to the receipt, which prints that row', async ({ page }) => {
-    await page.goto('/services/');
+    await page.goto('/services/#totals');
     const rows = page.locator('.cost-table tbody tr');
     // The page opens with the receipt on Signature with Care, so that row's button is the pressed one.
     await expect(page.locator('.row-send[aria-pressed="true"]')).toHaveCount(1);
@@ -115,7 +115,9 @@ test.describe('/services motion', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/services/');
+    await page.goto('/services/#replies');
+    // The care table sits in its own fold; open it to read its cells.
+    await page.locator('#compare summary').click();
     const reply = page.locator('[data-reply]');
     await expect(reply.locator('.reply-rows b')).toHaveText([
       'Care+',
@@ -199,7 +201,7 @@ test.describe('/services motion', () => {
     test('nothing feeds, travels or tears: the finished state, with changed lines tinted', async ({
       page,
     }) => {
-      await page.goto('/services/');
+      await page.goto('/services/#totals');
       const card = page.locator('[data-rcpt-card]');
       await expect(card).not.toHaveClass(/rcpt-wait/);
       await page.locator('.cost-table tbody tr').first().locator('.row-send').click();
@@ -229,6 +231,8 @@ test.describe('/services motion', () => {
       page,
     }) => {
       await page.goto('/services/');
+      // The reply rows sit in a fold; open it as a visitor would.
+      await page.locator('#replies summary').click();
       await expect(page.locator('.row-send').first()).toBeHidden();
       await expect(page.locator('.bars-pick')).toBeHidden();
       await expect(page.locator('.reply-form')).toBeHidden();

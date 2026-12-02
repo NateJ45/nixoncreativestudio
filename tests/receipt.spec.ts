@@ -49,7 +49,7 @@ test('the receipt agrees with the cost table, and Flagship comes only with Care 
 });
 
 test('the weeks strip says every row in words, with the as-of date', async ({ page }) => {
-  await page.goto('/services/');
+  await page.goto('/services/#watch');
   const strip = page.locator('#care [data-weeks]');
   await expect(strip).toContainText(
     'Each dot is a week since the build began. Filled weeks had changes.',
@@ -71,6 +71,16 @@ test.describe('reduced motion', () => {
     await expect(page.locator('.steps.st-wait')).toHaveCount(0);
     expect(await page.locator('.st-ic').count()).toBe(4);
   });
+});
+
+test('an answer to the three questions prints its tier on the receipt', async ({ page }) => {
+  await page.goto('/services/');
+  const pick = page.locator('[data-pick]');
+  await pick.getByRole('radio', { name: 'The essential pages' }).check();
+  await pick.getByRole('radio', { name: 'A few pages' }).check();
+  await pick.getByRole('radio', { name: 'Mostly inform people' }).check();
+  await expect(page.locator('.rcpt input[name="r-tier"][value="Launch"]')).toBeChecked();
+  await expect(page.locator(line('build'))).toHaveText('$3,500');
 });
 
 test.describe('without JavaScript', () => {
