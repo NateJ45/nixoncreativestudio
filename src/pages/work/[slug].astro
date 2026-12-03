@@ -57,6 +57,7 @@ import { studyTitle } from '../../lib/seo';
 import { ids, pageIds } from '../../lib/schema';
 import { sectorPage, sectorPagePath } from '../../data/sector-pages';
 import halftones from '../../data/halftones.json';
+import { proofLines } from '../../data/proof-lines';
 
 export async function getStaticPaths() {
   const all = await getCollection('case-studies');
@@ -83,6 +84,10 @@ const host = d.facts?.host ?? (d.liveUrl ? hostOf(d.liveUrl) : '');
 const quotes = quotesFor(await getCollection('case-studies'), entry.id);
 /** This client's public review, when there is one (the opening's review line). */
 const review = quotes.find((t) => t.source);
+/** Up to two of this client's short sourced figures for the opening (2026-12-03), the same words
+    as the home results line (src/data/proof-lines.ts). Each jumps to The brief, where the full
+    sourced figure sits. A study with none shows none. */
+const heroFigures = proofLines.filter((p) => p.who === d.client).slice(0, 2);
 const builtWith = (d.facts?.stack ?? d.stack)?.join(', ');
 const facts: [string, string | undefined][] = [
   ['Sector', d.facts?.sector ?? s.sector],
@@ -163,6 +168,17 @@ const breadcrumbs = [
       <div class="s-hero-t">
         <h1 id="sh">{d.client}</h1>
         {d.outcome && <p class="s-out" set:html={inline(d.outcome)} />}
+        {heroFigures.length > 0 && (
+          <ul class="s-figs">
+            {heroFigures.map((p) => (
+              <li>
+                <a href="#the-brief">
+                  <b>{p.figure}</b> {p.what}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
         {/* A public review from this client: their face, the stars, a jump to the full review
             further down (study/Quotes.astro). Only shown when the frontmatter has one. */}
         {review && (

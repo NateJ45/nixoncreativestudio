@@ -1,6 +1,7 @@
 ---
 /* The "Every price is public" section: the copy beside the price hand. */
 import PriceHand from './PriceHand.astro';
+import { buildTime } from '../data/pricing';
 
 interface Props {
   id?: string;
@@ -14,7 +15,7 @@ const { id } = Astro.props;
     <h2 id="ph">
       Every price is <b>public.</b>
     </h2>
-    <p>Every site is custom. The difference is scope.</p>
+    <p>Every site is custom. The difference is scope. Most take {buildTime.usual} to build.</p>
     <a class="chip go" href="/services/">
       See what each one includes
     </a>

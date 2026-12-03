@@ -52,6 +52,7 @@ import {
   freeToMove,
   perWords,
   pricesAsOf,
+  buildTime,
 } from '../data/pricing';
 import { SITUATIONS, sectorPagePath } from '../data/sector-pages';
 import { countWord, getClients } from '../lib/clients';
@@ -159,7 +160,7 @@ const faq = [
   },
   {
     q: 'How long does a typical project take?',
-    a: 'Most websites take 6 to 10 weeks from the first working session to launch. Larger projects with custom photography or several kinds of content can take 12 to 16 weeks. The brief at the end of the planning sets the real timeline.',
+    a: `Most websites take ${buildTime.usual} from the first working session to launch. Larger projects with custom photography or several kinds of content can take ${buildTime.larger}. The brief at the end of the planning sets the real timeline.`,
   },
   {
     q: 'Do I need a care plan after launch?',
@@ -258,6 +259,14 @@ const heading = `What I do, and <b>what it costs.</b>`;
       <b>After year one:</b>
       {` ${hosting.name} ${hosting.price} ${perWords(hosting.period)}. Optional care from ${lightCare.price} ${perWords(lightCare.period)}.`}
       <a href="#care">What Hosting and care cover</a>
+    </p>
+    {/* How long, on the first screen beside the prices (the Mobbin audit, 2026-12-03: the best
+        fixed-price studios print the build time with the price). The published range, from
+        buildTime in pricing.ts; the Timelines fold below has the detail. */}
+    <p class="after-one-time">
+      <b>How long:</b>
+      {` Most sites take ${buildTime.usual} from the first working session to launch.`}
+      <a href="#timelines">Timelines</a>
     </p>
     <div class="from">
       <p class="label">Websites start at, one-time</p>
@@ -1176,7 +1185,7 @@ const heading = `What I do, and <b>what it costs.</b>`;
               <div class="bar-row">
                 <p class="bar-t">
                   <b>Most websites</b>
-                  <span>6 to 10 weeks from the first working session to launch</span>
+                  <span>{buildTime.usual} from the first working session to launch</span>
                 </p>
                 <div class="bar" aria-hidden="true">
                   <i style="--a: 6; --b: 10"></i>
@@ -1185,7 +1194,7 @@ const heading = `What I do, and <b>what it costs.</b>`;
               <div class="bar-row">
                 <p class="bar-t">
                   <b>Larger projects with custom photography or several kinds of content</b>
-                  <span>12 to 16 weeks</span>
+                  <span>{buildTime.larger}</span>
                 </p>
                 <div class="bar" aria-hidden="true">
                   <i style="--a: 12; --b: 16"></i>
@@ -1309,6 +1318,15 @@ const heading = `What I do, and <b>what it costs.</b>`;
     <div class="wrap">
       <div class="sec-head">
         <h2 id="faq-h">Common questions</h2>
+      </div>
+      {/* A face on the FAQ (the Mobbin audit, 2026-12-03): the answers are mine, so the person
+          who wrote them sits at the head of the list with the two quickest ways to ask the rest. */}
+      <div class="faq-ask">
+        <img src="/assets/portrait-160.webp" width="160" height="128" alt="" loading="lazy" />
+        <p>
+          Not answered here? Ask me directly: <a href={site.smsHref}>text me</a> or{' '}
+          <a href={site.emailHref}>email me</a>.
+        </p>
       </div>
       <div class="faq">
         {faq.map(({ q, a }) => (

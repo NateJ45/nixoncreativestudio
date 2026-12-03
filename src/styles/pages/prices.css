@@ -1962,17 +1962,26 @@ html:not(.js) #pick .est-rows {
 }
 
 /* The ongoing cost, said on the first screen: straight under the three tiers. */
-.after-one {
+.after-one,
+.after-one-time {
   grid-column: 1/-1;
   margin: 0 0 clamp(1rem, 2.4vh, 1.75rem);
   padding: 0.75rem 0;
   border-top: 1px solid var(--line);
   line-height: 1.4;
 }
-.after-one b {
+/* The build time (.after-one-time) sits straight under the ongoing cost, as one ruled block. */
+.after-one:has(+ .after-one-time) {
+  margin-bottom: 0;
+}
+.after-one + .after-one-time {
+  border-top: 0;
+  padding-top: 0;
+}
+:is(.after-one, .after-one-time) b {
   font-weight: 600;
 }
-.after-one a {
+:is(.after-one, .after-one-time) a {
   color: var(--ink);
   text-underline-offset: 0.2em;
   white-space: nowrap;
@@ -2570,6 +2579,31 @@ html:not(.js) .reply-rows li {
 .pick-stub b {
   font: 600 1.125rem/1.1 var(--display);
   letter-spacing: -0.02em;
+}
+
+/* The face at the head of the FAQ: my portrait in a small circle and the two ways to ask. */
+.faq-ask {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0 0 1.25rem;
+}
+.faq-ask img {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: var(--rim);
+}
+.faq-ask p {
+  margin: 0;
+  line-height: 1.4;
+}
+.faq-ask a {
+  color: var(--ink);
+  font-weight: 500;
+  text-underline-offset: 0.15em;
 }
 
 /* An FAQ answer reads as a reply in a thread: signed, set off by one blue rule, and on a wide screen
