@@ -24,7 +24,9 @@ const { proof, clients } = Astro.props;
 const cards = proof.map((p) => {
   const client = clients.find((c) => c.slug === p.slug);
   if (!client) throw new Error(`What changed: no case study called ${p.slug}`);
-  return { ...p, client };
+  // A figure with no digit in it ("Next morning") is words, not a number: it gets its own smaller
+  // size and may wrap, or it runs into the line beside it at tablet widths.
+  return { ...p, client, word: !/\d/.test(p.figure) };
 });
 ---
 
@@ -44,7 +46,7 @@ const cards = proof.map((p) => {
           style={`--c:${p.client.accent};--p:${p.client.paper}`}
           data-cursor="Read"
         >
-          <strong class="chg-fig" data-roll>
+          <strong class:list={['chg-fig', { word: p.word }]} data-roll>
             {p.figure}
           </strong>
           <span class="chg-what">{p.what}</span>

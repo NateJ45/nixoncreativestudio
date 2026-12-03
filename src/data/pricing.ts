@@ -198,6 +198,14 @@ export const customWorkRate = 150;
 // printout and the live page can be told apart. Change it whenever a price changes.
 export const pricesAsOf = 'November 2026';
 
+// How long a build takes, said beside the prices (the /services first screen, Home's price hand)
+// and in the Timelines fold and FAQ on /services. One place, so the lines never disagree. These are
+// the published ranges, not a per-tier promise: the brief at the end of planning sets the real one.
+export const buildTime = {
+  usual: '6 to 10 weeks',
+  larger: '12 to 16 weeks',
+};
+
 /** How a plan's period reads in words: '/yr' is 'a year', '/mo' is 'a month'. */
 export const perWords = (period: string): string => (period === '/yr' ? 'a year' : 'a month');
 

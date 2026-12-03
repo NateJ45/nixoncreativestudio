@@ -97,6 +97,13 @@
   letter-spacing: -0.05em;
   white-space: nowrap;
 }
+/* A figure in words ("Next morning") is set smaller and may break onto two lines, so it stays in
+   its own column. Set like the numbers, it ran into the line beside it at about 800px wide. */
+.chg-fig.word {
+  font-size: clamp(2.5rem, 6.6cqw, 5.25rem);
+  white-space: normal;
+  text-wrap: balance;
+}
 .chg-what {
   grid-area: what;
   align-self: end;

@@ -63,6 +63,7 @@ import { LOCK, TOOLS } from '../lib/window-chrome';
 import { plainText, wordSpans } from '../lib/words';
 import Envelope from '../components/ephemera/Envelope.astro';
 import Ticket from '../components/ephemera/Ticket.astro';
+import RatingChip from '../components/RatingChip.astro';
 
 // The form's choices live in src/data/inquiry-options.ts, shared with the
 // inquiry email so it shows the same words a visitor picked. The `value`s are
@@ -131,6 +132,10 @@ const heading = 'Start a project, or just <b>say hello.</b>';
           <a href={site.smsHref}>text me</a> or <a href={site.emailHref}>email</a>, those work just
           as well.
         </p>
+        <div class="st-promise">
+          <p>{site.replyPromise} Four short questions, then three you can skip.</p>
+          <RatingChip cta="google_reviews_contact" />
+        </div>
       </header>
 
       <p class="tier-note" data-tier-note hidden></p>
@@ -490,9 +495,7 @@ const heading = 'Start a project, or just <b>say hello.</b>';
         </a>
       )}
     </div>
-    <p>
-      {site.replyPromise} {site.firstConversation}
-    </p>
+    <p>{site.firstConversation}</p>
     {/* The time where I am, filled in and kept right by src/scripts/light.js (the one clock on
         the site). It states a fact and promises nothing: the reply promise above is the only
         promise, and its words live in src/data/site.ts. Hidden until the script has a time. */}
