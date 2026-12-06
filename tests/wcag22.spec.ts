@@ -139,23 +139,35 @@ test.describe('2.4.11 Focus Not Obscured', () => {
     await pillsOut(page);
     // Start from the first control below the top of the screen, then walk up the page from it.
     const started = await page.evaluate(() => {
-      const next = [...document.querySelectorAll<HTMLElement>('main :is(a[href], button)')].find(
-        (e) => e.getBoundingClientRect().top > 0 && e.offsetParent !== null,
+      // Eight controls past the first one on screen, so the walk up has controls to climb before
+      // it reaches the rating chip at the top of the introduction.
+      const all = [...document.querySelectorAll<HTMLElement>('main :is(a[href], button)')].filter(
+        (e) => e.offsetParent !== null,
       );
+      const first = all.findIndex((e) => e.getBoundingClientRect().top > 0);
+      const next = first < 0 ? undefined : all[Math.min(first + 8, all.length - 1)];
       next?.focus({ preventScroll: true });
       return !!next;
     });
     expect(started).toBe(true);
     const hidden: string[] = [];
+    let steps = 0;
+    let lastY = 0;
     for (let i = 0; i < 12; i++) {
       await page.keyboard.press('Shift+Tab');
+      // The rating chip under the introduction (2026-12-06) is the top of the page: focusing it
+      // scrolls to 0, where there are no pills to check against, so the walk ends there.
+      if (await page.evaluate(() => !!document.activeElement?.closest('.ab-head'))) break;
       const f = await settledFocus(page);
       if (f && f.seen === 0)
         hidden.push(`${f.name} (under ${f.cover || 'the edge of the screen'})`);
+      steps++;
+      lastY = await page.evaluate(() => scrollY);
     }
     expect(hidden).toEqual([]);
     // Still the pills at the end of it: the walk was checked against them, not a bare page top.
-    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    expect(steps, 'the walk took enough steps to mean something').toBeGreaterThan(3);
+    expect(lastY).toBeGreaterThan(0);
   });
 
   test('the "Text or email" card: every link in it is in view', async ({ page }) => {
