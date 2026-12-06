@@ -134,7 +134,7 @@ test.describe('Prices', () => {
   test('care plans are cards, with the table in a fold', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/services/');
-    await expect(page.locator('table.care')).toBeHidden();
+    await expect(page.locator('#compare table.care')).toBeHidden();
     await expect(page.locator('#compare summary')).toBeVisible();
     const cards = page.locator('.care-card');
     await expect(cards).toHaveCount(4);
@@ -149,7 +149,7 @@ test.describe('Prices', () => {
     await page.setViewportSize({ width: 1024, height: 900 });
     await page.goto('/services/#compare');
     await expect(page.locator('.care-card').first()).toBeVisible();
-    const box = page.locator('.tbox');
+    const box = page.locator('#compare .tbox');
     await expect(box).toBeVisible();
     const over = await box.evaluate((el) => el.scrollWidth - el.clientWidth);
     expect(over).toBeLessThanOrEqual(0);

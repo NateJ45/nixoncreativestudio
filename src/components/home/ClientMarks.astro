@@ -76,8 +76,10 @@ const marks = clients.map((c) => ({
 ---
 
 <section class="logowall" aria-labelledby="lw-h">
+  {/* Says only what the tiles are (2026-12-06). "One person" is the next section's whole point
+      (BehindIt, "One person, start to finish."), so it is said once, there, not twice in a row. */}
   <h2 id="lw-h" class="label">
-    {countWord(clients.length)} organizations, one person
+    {countWord(clients.length)} organizations I've built for
   </h2>
   <ul class="lw-row" data-lw>
     {marks.map((m, i) => (

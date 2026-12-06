@@ -133,9 +133,11 @@ legend {
 .js .q {
   display: none;
 }
+/* The question no longer stretches to fill the card (2026-12-06): stretched, it pinned Back and
+   Next to the card's foot, which on a 1440 by 900 screen sat under the dock. Now the buttons follow
+   the field, and the card's min-height still holds its size, the spare room falling below them. */
 .js .q.on {
   display: block;
-  flex: 1;
 }
 html:not(.js) .q + .q {
   margin-top: 2.5rem;
@@ -487,7 +489,11 @@ select.f {
 .brief .url svg {
   margin-right: 1.8cqw;
 }
-.brief .scr {
+/* Written as .tile.brief > .scr on purpose (2026-12-06): elevate.css loads after this file and
+   gives every `.tile > .scr` a dark loading bar across its top 11%, which a client window's picture
+   covers once it paints. This phone has no picture, so the bar stayed and sat behind "Your answers
+   so far" at about 1.1:1. The extra class wins without !important. */
+.tile.brief > .scr {
   background: var(--sunk);
   color: var(--ink);
 }

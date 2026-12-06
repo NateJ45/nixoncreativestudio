@@ -395,6 +395,23 @@
 .care tbody tr:last-child > *:first-child {
   border-bottom-left-radius: 1.25rem;
 }
+/* The tier comparison (#compare-tiers) borrows the care table: three columns instead of four, and
+   a cell can hold two of a tier's lines, each on its own line. Under 40rem the columns keep a
+   readable width and the box scrolls sideways (the row labels stay pinned), as the care table does. */
+.tcmp thead th {
+  width: 25%;
+}
+.tcmp-l {
+  display: block;
+}
+.tcmp-l + .tcmp-l {
+  margin-top: 0.45rem;
+}
+@media (max-width: 39.99rem) {
+  .tcmp {
+    min-width: 34rem;
+  }
+}
 
 /* How it works: a real sequence, so it gets real numbers. */
 .steps {
