@@ -1159,6 +1159,27 @@ blockquote {
   color: #fff;
   margin-left: 0.15rem;
 }
+/* My face in the blue button (Dock.astro). Hidden on a phone, where the dock already fills the
+   width; from 40rem it sits at the button's left edge with a thin white ring (currentColor is the
+   button's white), and the button's own padding shrinks on that side so its width barely grows. */
+.dk-me {
+  display: none;
+}
+@media (min-width: 40rem) {
+  .dock > a.go {
+    padding-left: 0.4rem;
+  }
+  .dk-me {
+    display: block;
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-right: 0.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 0 1.5px currentColor;
+  }
+}
 /* The way home, once the top line has scrolled away, said in a word. A phone keeps the room: its
    top line's name is the way home there. */
 .dock > a.home {

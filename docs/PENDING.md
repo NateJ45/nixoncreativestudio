@@ -41,6 +41,10 @@ Live, `/.well-known/security.txt` shows the personal Gmail, but no such file was
 
 `.github/workflows/live-scores.yml`, `scripts/measure-live.mjs`, `src/data/live-scores.json` and `src/lib/live-scores.ts` still run, and each month a PR opens with fresh numbers, but no page prints them any more. Either bring a "Measured live" fact back into the study page (the library already hides anything older than 120 days) or retire the workflow and the library.
 
+### D2. Decide about the phone gap during the home deal (added 2026-12-06)
+
+On a 375px phone, from about 400 to 600px of scroll, the top third of the screen is empty above "Nine selected case studies": it is the hero's `.stackspace`, the seat the hand of windows held at load, emptied as the windows fly down past the heading into the grid. It is not a stray margin, so it cannot be trimmed without changing the deal (`home.js` `layout()` and `placeCss()`, `.deal-css` in `home.css`), which the CLS, first-viewport and reflow specs all pin. Options: keep it (it reads as the hand leaving), or redesign the phone deal so the hand stays pinned in its seat until the heading reaches it. Measured on the live site, 2026-12-06.
+
 ### E. Re-baseline the parity harness (added 2026-11-06)
 
 `scripts/.parity/` holds HTML from the old front end, so `npm run parity compare` fails on every page. Run `capture` on a good build of the new site and commit the result, or delete the harness.

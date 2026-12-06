@@ -204,7 +204,22 @@ const prints = await Promise.all(
     </a>
   </div>
 
+  {/* My face inside the one blue button (2026-12-06, from the Mobbin pass: Fiasco's "Book a chat"
+      pill carries its founder's photo, so the button reads as a person, not a form). Decoration:
+      alt is empty and the link's name stays "Start a project". 2.4 KB, cached for a month, low
+      priority and lazy (a hidden lazy image is never fetched, so a phone skips it). Shown from 40rem (kit.css
+      .dk-me), because a phone's dock already fills the width. */}
   <a href="/contact/" class="go" aria-current={current('/contact/')}>
+    <img
+      class="dk-me"
+      src="/assets/portrait-160.webp"
+      alt=""
+      width="24"
+      height="24"
+      loading="lazy"
+      decoding="async"
+      fetchpriority="low"
+    />
     Start<span class="dk-more"> a project</span>
   </a>
   <div class="dk-hand" data-fan hidden>

@@ -121,6 +121,32 @@ export const webTiers: WebTier[] = [
   },
 ];
 
+// The three tiers side by side, for the "Compare the three tiers line by line" fold on /services
+// (2026-12-06, from the Mobbin pass: a comparison table reads across, where three card backs have
+// to be turned and remembered). Every cell is one of that tier's own `features` lines, picked by
+// its place in the list, so the words live once, above. An empty cell means the tier does not
+// include that row: only the custom tools row has one, because custom tools are what Flagship is
+// for (the note above webTiers). src/lib/tier-compare.test.ts checks that every feature of every
+// tier sits in exactly one cell, so a feature added above fails the test until it has a row here.
+export interface TierCompareRow {
+  /** The row's label, in the first column. */
+  row: string;
+  /** Per tier, in webTiers order: the indexes into that tier's `features`. Empty: not in this tier. */
+  picks: number[][];
+}
+export const tierCompareRows: TierCompareRow[] = [
+  { row: 'How big the site is', picks: [[0], [0], [2]] },
+  { row: 'Running it day to day', picks: [[1], [1, 2], [1]] },
+  { row: 'Custom tools', picks: [[], [], [0]] },
+  { row: 'What you can measure', picks: [[2], [3], [3]] },
+  { row: 'Hosting', picks: [[3], [4], [4]] },
+];
+/** The comparison as text: per row, per tier, the feature lines (an empty list for "not in this tier"). */
+export const tierCompare = tierCompareRows.map(({ row, picks }) => ({
+  row,
+  cells: webTiers.map((t, i) => picks[i].map((j) => t.features[j])),
+}));
+
 // The same short block on every tier, on /services and /one-page/. The promise is
 // that a client can leave, not that they hold the accounts: Nathan runs the hosting
 // and the repos on purpose (decided 2026-11-07). Do not say the domain, hosting or

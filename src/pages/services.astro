@@ -53,6 +53,7 @@ import {
   perWords,
   pricesAsOf,
   buildTime,
+  tierCompare,
 } from '../data/pricing';
 import { SITUATIONS, sectorPagePath } from '../data/sector-pages';
 import { countWord, getClients } from '../lib/clients';
@@ -410,6 +411,74 @@ const heading = `What I do, and <b>what it costs.</b>`;
         the content I write or move for you, how many outside systems connect, and whether
         photography is part of it.
       </p>
+      {/* The three tiers side by side (2026-12-06). The card backs hold the same lines one tier at a
+          time; this reads across. Cells come from tierCompare in pricing.ts (each tier's own
+          feature lines, never retyped), in the same fold and table box as the care plans' table,
+          so it opens on a click, on #compare-tiers, and in print. */}
+      <div class="rows est-rows tiers-cmp">
+        <details class="fold" id="compare-tiers">
+          <summary>
+            <h3>Compare the three tiers line by line</h3>
+            <i aria-hidden="true"></i>
+          </summary>
+          <div class="fold-a">
+            <div class="fold-in">
+              {/* On a phone this box scrolls sideways, so it takes focus and a name: the keyboard
+                  can scroll it too (WCAG 2.1.1). */}
+              <div class="card tbox" tabindex="0" role="region" aria-label="Tier comparison">
+                <table class="care tcmp">
+                  <caption class="tcap">
+                    {`The three website tiers, compared. Prices as of ${pricesAsOf}.`}
+                  </caption>
+                  <thead>
+                    <tr>
+                      <td class="corner"></td>
+                      {tiers.map((t) => (
+                        <th scope="col" data-yours-tier={t.name}>
+                          <span class="yours-tag" data-yours-tag hidden>
+                            Your pick
+                          </span>
+                          <span class="pl">{t.name}</span>
+                          <span class="amt">{`${money(t.priceFrom)}${t.priceSuffix}`}</span>
+                          <span class="care-on">{t.who}</span>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {tierCompare.map((r) => (
+                      <tr>
+                        <th scope="row">{r.row}</th>
+                        {r.cells.map((cell) =>
+                          cell.length ? (
+                            <td>
+                              {cell.map((line) => (
+                                <span class="tcmp-l">{line}</span>
+                              ))}
+                            </td>
+                          ) : (
+                            <td class="n">Not in this tier</td>
+                          ),
+                        )}
+                      </tr>
+                    ))}
+                    <tr>
+                      <th scope="row">Usual range</th>
+                      {tiers.map((t) => (
+                        <td>{t.range}</td>
+                      ))}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="after">
+                Every tier is custom-designed and comes with an editor your own people can run. The
+                card backs above say what I take responsibility for in each.
+              </p>
+            </div>
+          </div>
+        </details>
+      </div>
     </div>
   </section>
 

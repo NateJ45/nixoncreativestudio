@@ -127,10 +127,10 @@ test.describe('/services motion', () => {
     ]);
     // Each row is the start of that plan's own cell in the care table's replies row.
     const cells = page
-      .locator('table.care tbody tr', { hasText: 'Replies, and when something breaks' })
+      .locator('#compare table.care tbody tr', { hasText: 'Replies, and when something breaks' })
       .locator('td');
     const table = await cells.allInnerTexts();
-    const plans = await page.locator('table.care thead .pl').allTextContents();
+    const plans = await page.locator('#compare table.care thead .pl').allTextContents();
     for (const li of await reply.locator('.reply-rows li').all()) {
       const name = (await li.locator('b').innerText()).trim();
       const says = (await li.locator('.reply-says').innerText()).trim();

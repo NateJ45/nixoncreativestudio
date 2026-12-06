@@ -150,24 +150,26 @@ test.describe('Prices', () => {
 
   test('the care table reads from the plans', async ({ page }) => {
     await page.goto('/services/#compare');
-    const heads = page.locator('table.care thead th');
+    const heads = page.locator('#compare table.care thead th');
     await expect(heads).toHaveCount(4);
     await expect(heads.first()).toContainText('$200');
-    await expect(page.locator('table.care')).toContainText('Same business day replies');
+    await expect(page.locator('#compare table.care')).toContainText('Same business day replies');
     // Security is never gated: security updates are in every plan, from Hosting up.
-    const security = page.locator('table.care tr', { hasText: 'Security updates' });
+    const security = page.locator('#compare table.care tr', { hasText: 'Security updates' });
     await expect(security.locator('td.n')).toHaveCount(0);
     await expect(security.locator('td.y')).toHaveCount(4);
     // Routine software updates are care work: Light Care and up.
-    const software = page.locator('table.care tr', { hasText: 'Software updates' });
+    const software = page.locator('#compare table.care tr', { hasText: 'Software updates' });
     await expect(software.locator('td.n')).toHaveCount(1);
     await expect(software.locator('td.y')).toHaveCount(3);
     // Every cell says it in words: no bare tick or dash.
-    for (const cell of await page.locator('table.care td.y, table.care td.n').all()) {
+    for (const cell of await page
+      .locator('#compare table.care td.y, #compare table.care td.n')
+      .all()) {
       await expect(cell).toHaveText(/^(Included|Not included)$/);
     }
     // One row for the hourly rate, with no tick next to a rate.
-    const rate = page.locator('table.care tr', { hasText: 'Rate for extra changes' });
+    const rate = page.locator('#compare table.care tr', { hasText: 'Rate for extra changes' });
     expect(await rate.locator('td').allInnerTexts()).toEqual([
       '$100 an hour',
       '$85 an hour',
@@ -175,7 +177,9 @@ test.describe('Prices', () => {
       '$85 an hour',
     ]);
     await expect(rate.locator('td.y, td.n')).toHaveCount(0);
-    const edits = page.locator('table.care tr', { hasText: 'Changes I make for you each month' });
+    const edits = page.locator('#compare table.care tr', {
+      hasText: 'Changes I make for you each month',
+    });
     expect(await edits.locator('td').allInnerTexts()).toEqual([
       'None',
       '30 minutes',
@@ -183,7 +187,7 @@ test.describe('Prices', () => {
       '3 hours',
     ]);
     // Hosting answers in words when something breaks; the care plans keep "at no extra charge".
-    const replies = page.locator('table.care tr', {
+    const replies = page.locator('#compare table.care tr', {
       hasText: 'Replies, and when something breaks',
     });
     const said = await replies.locator('td').allInnerTexts();
@@ -192,7 +196,7 @@ test.describe('Prices', () => {
       expect(s).toContain('Fixes when something breaks, at no extra charge');
     }
     await page.locator('#compare summary').click();
-    await expect(page.locator('table.care caption')).toBeVisible();
+    await expect(page.locator('#compare table.care caption')).toBeVisible();
   });
 
   test('every table has a visible caption', async ({ page }) => {
@@ -200,7 +204,12 @@ test.describe('Prices', () => {
     await page.goto('/services/');
     // The tables live in folds now: open them all, as print does.
     await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
-    for (const t of ['.fit-table', '.cost-table', 'table.care']) {
+    for (const t of [
+      '.fit-table',
+      '.cost-table',
+      '#compare table.care',
+      '#compare-tiers table.tcmp',
+    ]) {
       await expect(page.locator(`${t} caption`), t).toBeVisible();
     }
   });
