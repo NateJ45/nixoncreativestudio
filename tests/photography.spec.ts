@@ -1,4 +1,22 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+// The grid opens on 24 prints and "Show more" adds 24 at a time (2026-12-06). This checks the
+// first page and the button's words, then presses it until all n prints of the filter show.
+const PAGE = 24;
+async function showAll(page: Page, n: number) {
+  const visible = page.locator('[data-grid] > li:visible');
+  const more = page.locator('[data-grid-more]');
+  let shown = Math.min(n, PAGE);
+  await expect(visible).toHaveCount(shown);
+  while (shown < n) {
+    const left = n - shown;
+    await expect(more).toHaveText(`Show ${Math.min(PAGE, left)} more of ${left}`);
+    await more.click();
+    shown = Math.min(n, shown + PAGE);
+    await expect(visible).toHaveCount(shown);
+  }
+  await expect(more).toBeHidden();
+}
 
 // =============================================================================
 // /photography: the light table
@@ -68,7 +86,7 @@ test.describe('with JavaScript', () => {
     await expect(page.locator('[data-status]')).toHaveText(`Showing ${n} people and places.`);
     await page.locator('button[data-v="grid"]').click();
     await expect(page.locator('[data-grid]')).toBeVisible();
-    await expect(page.locator('[data-grid] > li:visible')).toHaveCount(n);
+    await showAll(page, n);
     // A link in the grid opens the same full view.
     await page.locator('[data-grid] > li:visible a').first().click();
     await expect(page.locator('dialog[data-open]')).toBeVisible();
@@ -145,7 +163,7 @@ test.describe('around the table', () => {
     const n = Number(await films.locator('.n').textContent());
     await films.click();
     await page.locator('button[data-v="grid"]').click();
-    await expect(page.locator('[data-grid] > li:visible')).toHaveCount(n);
+    await showAll(page, n);
     await expect(page.locator('[data-grid] > li:visible .pt-film')).toHaveCount(n);
   });
 

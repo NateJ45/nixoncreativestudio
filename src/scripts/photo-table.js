@@ -866,6 +866,43 @@ function start(sec) {
 
   /* ---- Filters and views ------------------------------------------------------------------- */
   var items = [].slice.call(grid.querySelectorAll('li'));
+  // The grid opens on PAGE prints and a "Show more" button adds PAGE at a time (2026-12-06, the
+  // Mobbin pass: the full grid was two hundred prints long on a phone). Only the script hides any:
+  // with no JavaScript the button stays hidden and the gallery is whole. A filter starts the count
+  // again. The table and the full view read DATA, so they still reach every print.
+  var PAGE = 24,
+    shown = PAGE,
+    moreBtn = sec.querySelector('[data-grid-more]');
+  function paginate() {
+    var c = 0,
+      total = 0;
+    items.forEach(function (li) {
+      var on = inFilter(DATA[+li.dataset.i], kind);
+      if (on) total++;
+      li.hidden = !on || ++c > shown;
+    });
+    if (moreBtn) {
+      var left = Math.max(0, total - shown);
+      moreBtn.hidden = left === 0;
+      moreBtn.textContent = 'Show ' + Math.min(PAGE, left) + ' more of ' + left;
+    }
+  }
+  if (moreBtn) {
+    moreBtn.addEventListener('click', function () {
+      // Focus the first newly shown print, so a keyboard user carries on where the new rows start.
+      var before = items.filter(function (li) {
+        return !li.hidden;
+      }).length;
+      shown += PAGE;
+      paginate();
+      var firstNew = items.filter(function (li) {
+        return !li.hidden;
+      })[before];
+      var link = firstNew && firstNew.querySelector('a');
+      if (link) link.focus();
+    });
+  }
+  paginate();
   // Mark the bar, the grid and the status line for a filter, without touching the table.
   function mark(k, e, b) {
     kind = k;
@@ -874,9 +911,8 @@ function start(sec) {
     });
     if (!reduce && e) bloom(b, e);
     setPill(bar);
-    items.forEach(function (li) {
-      li.hidden = !inFilter(DATA[+li.dataset.i], k);
-    });
+    shown = PAGE;
+    paginate();
     var n = DATA.filter(function (p) {
       return inFilter(p, k);
     }).length;

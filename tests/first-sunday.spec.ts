@@ -53,11 +53,15 @@ test('with reduced motion a question still jumps the page to its answer', async 
     .toBeLessThan(before - 200);
 });
 
-test('the church page says which tier usually fits, with starting prices', async ({ page }) => {
+test('the church page says which tier usually fits, with the prices once, in the hand', async ({
+  page,
+}) => {
   await page.goto('/churches/');
   const tiers = page.locator('.sl-tiers > li');
   await expect(tiers).toHaveCount(3);
-  await expect(tiers.first().locator('.sl-from')).toHaveText('From $3,500');
+  // The starting prices sit in the price hand right below (2026-12-06), not in this list too.
+  await expect(tiers.locator('.sl-from')).toHaveCount(0);
+  await expect(page.locator('.pc-face').first()).toContainText('$3,500');
   await expect(tiers.locator('a[href^="/work/"]')).toHaveCount(0);
 });
 

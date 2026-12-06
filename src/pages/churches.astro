@@ -22,7 +22,6 @@ import { CHURCHES } from '../data/sector-pages';
 import { site } from '../data/site';
 import { webTiers } from '../data/pricing';
 import { SITUATIONS } from '../data/sector-pages';
-import { money } from '../lib/money';
 import { plainText, wordSpans } from '../lib/words';
 
 const clients = await getClients();
@@ -401,7 +400,6 @@ const heading = `Church websites, starting with <b>the first Sunday.</b>`;
               <a href={`/services/#${tier.name.toLowerCase()}`}>{tier.name}</a>
             </h3>
             <p>{text}</p>
-            <p class="sl-from">From {money(tier.priceFrom)}</p>
           </li>
         ))}
       </ul>

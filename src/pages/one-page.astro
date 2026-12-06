@@ -22,6 +22,7 @@ import {
   pricesAsOf,
 } from '../data/pricing';
 import { site } from '../data/site';
+import { googleReviews } from '../data/reviews';
 import { money } from '../lib/money';
 import { tierCosts } from '../lib/tier-costs';
 
@@ -71,6 +72,10 @@ const usually = (t: (typeof costs)[number]['tier']) =>
           on my own, so you always talk to the person doing the work. Every site is custom, with an
           editor and a written guide for your people, and works for people with disabilities. I also
           photograph and film for the sites I build, so the pictures fit the pages.
+          {/* The proof line (2026-12-06): the Google rating, typed once in src/data/reviews.ts. */}
+          <b class="op-proof">
+            Rated {googleReviews.rating.toFixed(1)} from {googleReviews.count} Google reviews.
+          </b>
         </p>
       </section>
 
