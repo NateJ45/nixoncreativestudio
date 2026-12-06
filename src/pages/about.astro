@@ -12,6 +12,7 @@ import PhotoStack from '../components/PhotoStack.astro';
 import ClientMap from '../components/ClientMap.astro';
 import Crossing from '../components/Crossing.astro';
 import Facts from '../components/Facts.astro';
+import RatingChip from '../components/RatingChip.astro';
 import engagement from '../assets/about/family-engagement.jpg';
 import picnic from '../assets/about/family-picnic.jpg';
 import aquarium from '../assets/about/family-aquarium.jpg';
@@ -64,6 +65,11 @@ const heading = `A one-person studio for organizations that <b>take their work s
           photography, so the person you meet on day one is the same person who hands you the
           finished site.
         </p>
+        {/* The Google rating, near the top (2026-12-06, the Mobbin pass): About is where people
+            check who I am, so the public reviews sit right under the introduction. */}
+        <div class="ab-rating">
+          <RatingChip cta="google_reviews_about" />
+        </div>
       </header>
 
       <div class="ab-stage-slot" data-slot></div>
