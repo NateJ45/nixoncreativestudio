@@ -84,6 +84,10 @@ const host = d.facts?.host ?? (d.liveUrl ? hostOf(d.liveUrl) : '');
 const quotes = quotesFor(await getCollection('case-studies'), entry.id);
 /** This client's public review, when there is one (the opening's review line). */
 const review = quotes.find((t) => t.source);
+/** A pull quote for the opening (2026-12-06, the Mobbin pass): the marked phrase of the first quote
+    that has one, word for word from the frontmatter (`highlight` is copied from the quote itself),
+    with the person's name. A study with no highlighted quote shows none; nothing is cut here. */
+const pull = quotes.find((t) => t.highlight);
 /** Up to two of this client's short sourced figures for the opening (2026-12-03), the same words
     as the home results line (src/data/proof-lines.ts). Each jumps to The brief, where the full
     sourced figure sits. A study with none shows none. */
@@ -191,6 +195,13 @@ const breadcrumbs = [
               {firstName(review.name)}'s Google review
               <span aria-hidden="true"> ↓</span>
             </span>
+          </a>
+        )}
+        {/* The client's words, verbatim, so data-copy-ignore keeps their "we" and "our" theirs. */}
+        {pull && (
+          <a class="s-pq" href="#in-their-words" data-copy-ignore>
+            <q>{pull.highlight}</q>
+            <span class="s-pq-who">{pull.name}</span>
           </a>
         )}
         <dl class="s-facts">

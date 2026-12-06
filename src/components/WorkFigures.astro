@@ -27,6 +27,20 @@ const cards = clients.flatMap((client) => {
     return { client, ...f, img, part: share(f), wide: img ? img.w / img.h > 2.4 : false };
   });
 });
+
+/* Condensed 2026-12-06 (the Mobbin pass): the stack of full cards was the longest stretch of /work.
+   Now the first figure of up to STACK clients rides the stack, and every other figure is a plain
+   ruled row in a fold under it, with the same number, sentence and source, so nothing is lost. */
+const STACK = 4;
+const seen = new Set<string>();
+const lead: typeof cards = [];
+const rest: typeof cards = [];
+for (const c of cards) {
+  if (lead.length < STACK && !seen.has(c.client.slug)) {
+    seen.add(c.client.slug);
+    lead.push(c);
+  } else rest.push(c);
+}
 ---
 
 {cards.length > 0 && (
@@ -39,7 +53,7 @@ const cards = clients.flatMap((client) => {
       </p>
     </div>
     <ol class="wf-stack">
-      {cards.map((c, i) => (
+      {lead.map((c, i) => (
         <li
           class:list={['wf-card', { wide: c.wide, bare: !c.img }]}
           style={`--c:${c.client.accent};--p:${c.client.paper};--i:${i}`}
@@ -79,5 +93,30 @@ const cards = clients.flatMap((client) => {
         </li>
       ))}
     </ol>
+    {rest.length > 0 && (
+      <details class="wf-more">
+        <summary>
+          <span>
+            {rest.length} more {rest.length === 1 ? 'figure' : 'figures'} from the case studies
+          </span>
+          <i aria-hidden="true" />
+        </summary>
+        <ul class="wf-rows">
+          {rest.map((c) => (
+            <li style={`--c:${c.client.accent};--p:${c.client.paper}`}>
+              <p class="wf-row-num">{c.figure}</p>
+              <div>
+                <p class="wf-row-who">{c.client.name}</p>
+                <p set:html={inline(c.text)} />
+                <p class="wf-src" set:html={`Source: ${inline(c.source)}`} />
+                <a href={c.client.study}>
+                  Read the case study<span class="vh">: {c.client.name}</span>
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </details>
+    )}
   </section>
 )}

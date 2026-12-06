@@ -2006,6 +2006,36 @@ html:not(.js) .ba-l {
   --star-edge: var(--c);
 }
 
+/* The pull quote in the opening (2026-12-06): the client's marked phrase in their own words, in
+   the hero's own pair (--p on --c), a jump to "In their words". Weight and the quote marks carry
+   it, never a new colour. */
+.s-pq {
+  display: block;
+  max-width: 34rem;
+  margin-top: 1.1rem;
+  color: var(--p);
+  text-decoration: none;
+}
+.s-pq q {
+  display: block;
+  font: 500 clamp(1.0625rem, 1.5vw, 1.25rem) / 1.35 var(--display);
+  letter-spacing: -0.01em;
+}
+.s-pq-who {
+  display: block;
+  margin-top: 0.35rem;
+  font: 600 0.875rem/1.3 var(--body);
+}
+.s-pq-who::before {
+  content: '— ';
+}
+.s-pq:hover q,
+.s-pq:focus-visible q {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
 /* The project folder (study/Folder.astro, added 2026-11-16): the work order and the client's paint
    chips laid on an open folder with the client's name on its tab, at the head of the story. The
    objects are the drawer's (ephemera/folder-tab.css, work-order.css, paint-chips.css); this is only

@@ -460,7 +460,13 @@ function show(i, dir, noFocus) {
     returning = false;
     buildCheck();
   }
-  var msg = lastStep ? 'Check your answers' : 'Question ' + (cur + 1) + ' of ' + checkAt;
+  var msg = lastStep
+    ? 'Check your answers'
+    : 'Question ' +
+      (cur + 1) +
+      ' of ' +
+      checkAt +
+      (prefilled ? ' · ' + prefilled + ' filled in for you' : '');
   count.textContent = msg;
   /* The visible count is hidden from screen readers; this is the one that gets read. */
   live.textContent = msg;
@@ -1051,6 +1057,11 @@ function leadParams(attr) {
   return p;
 }
 
+/* How many answers the page you came from filled in (a tier's budget, ?org_type). The count says
+   so ("Question 1 of 7 · 1 filled in for you", 2026-12-06), so seven questions look like fewer. A
+   restored draft is not counted: that is the visitor's own typing. */
+var prefilled = 0;
+
 /* A preselected tier: a note, and the budget only where a tier's floor truly starts a bracket. */
 var TIER = JSON.parse(form.dataset.tiers || '{}');
 var params = new URLSearchParams(location.search),
@@ -1069,7 +1080,10 @@ if (tier) {
   $('[data-origin=tier]').value = tier.name.toLowerCase();
   var note = $('[data-tier-note]');
   var radio = !val('budget') && $('input[name=budget][value="' + tier.budget + '"]');
-  if (radio) radio.checked = true;
+  if (radio) {
+    radio.checked = true;
+    prefilled++;
+  }
   note.textContent =
     'You were looking at ' +
     tier.name +
@@ -1085,7 +1099,10 @@ if (tier) {
   if (h) h.value = v.toLowerCase();
   if (k === 'org_type' && !val('org_type')) {
     var o = $('input[name=org_type][value="' + v + '"]');
-    if (o) o.checked = true;
+    if (o) {
+      o.checked = true;
+      prefilled++;
+    }
   }
 });
 

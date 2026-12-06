@@ -220,6 +220,17 @@ test.describe('With JavaScript', () => {
     await expect(page.locator('input[name="org_type"]:checked')).toHaveValue('school');
   });
 
+  test('the count says how many answers the page you came from filled in', async ({ page }) => {
+    await page.goto('/contact/?org_type=church');
+    await expect(page.locator('[data-count]')).toHaveText('Question 1 of 7 · 1 filled in for you');
+    // A restored draft is the visitor's own typing, so it is not counted.
+    await page.evaluate(() =>
+      localStorage.setItem('ncs-contact-draft', JSON.stringify({ org_type: 'school' })),
+    );
+    await page.goto('/contact/?org_type=church');
+    await expect(page.locator('[data-count]')).toHaveText('Question 1 of 7');
+  });
+
   test('the brief is hidden when it would stack under the form', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/contact/');
