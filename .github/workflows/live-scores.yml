@@ -9,12 +9,15 @@ name: Live scores
 # not trustworthy (docs/claude/gotchas.md, Gotcha 9). Not a required check, never
 # touches ci.yml, and has no path filter anywhere.
 #
-# A PR opened with GITHUB_TOKEN does not trigger the pull_request workflows, and
-# neither does an empty commit pushed with it. workflow_dispatch is the exception
-# GitHub allows, so the last step dispatches ci.yml and lighthouse.yml on the new
-# branch; their `build`, `test` and `lighthouse` check runs report on the PR's head
-# commit under the names the ruleset requires. (Needs "Allow GitHub Actions to
-# create and approve pull requests" under Settings > Actions > General.)
+# A PR opened with GITHUB_TOKEN does not run the pull_request workflows: GitHub
+# holds them for a person to approve. workflow_dispatch is the exception it allows,
+# so the last step dispatches ci.yml and lighthouse.yml on the new branch. Check
+# runs made that way do not show on the PR, so it stayed blocked with "no checks"
+# (#454, 2027-01-01). The step therefore waits for both runs and writes each
+# `build`, `test` and `lighthouse` result to the commit as a status, which the PR
+# and the ruleset do read. A status only ever copies what that job concluded.
+# (Needs "Allow GitHub Actions to create and approve pull requests" under
+# Settings > Actions > General.)
 
 on:
   workflow_dispatch:
@@ -26,6 +29,7 @@ permissions:
   contents: write
   pull-requests: write
   actions: write
+  statuses: write
 
 concurrency:
   group: live-scores
@@ -72,7 +76,43 @@ jobs:
             --head "$branch" \
             --title "Live scores: $(date -u +%Y-%m-%d)" \
             --body "Monthly Lighthouse re-measure of the live client sites (mobile, median of 3 runs), written by scripts/measure-live.mjs. Only src/data/live-scores.json changes."
-          # The token's own pushes start no pull_request runs, so dispatch the
-          # required workflows on the branch by hand.
-          gh workflow run ci.yml --ref "$branch"
-          gh workflow run lighthouse.yml --ref "$branch"
+          # The token's own pushes start no usable pull_request runs, so dispatch
+          # the required workflows on the branch by hand, then copy each job's
+          # result onto the commit where the PR can see it.
+          sha=$(git rev-parse HEAD)
+          report() { # context, state, link
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$sha" \
+              -f context="$1" -f state="$2" -f target_url="$3" \
+              -f description="From the run dispatched by Live scores" > /dev/null
+          }
+          for context in build test lighthouse; do
+            report "$context" pending "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions"
+          done
+          dispatch() { # workflow file; prints the id of the run it started
+            gh workflow run "$1" --ref "$branch" > /dev/null
+            for _ in $(seq 30); do
+              id=$(gh run list --workflow "$1" --branch "$branch" --event workflow_dispatch \
+                --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+              if [ -n "$id" ]; then echo "$id"; return; fi
+              sleep 5
+            done
+            return 1
+          }
+          ci=$(dispatch ci.yml)
+          lh=$(dispatch lighthouse.yml)
+          failed=0
+          for pair in "$ci build test" "$lh lighthouse"; do
+            read -r run names <<< "$pair"
+            gh run watch "$run" --interval 30 > /dev/null
+            for context in $names; do
+              result=$(gh run view "$run" --json jobs \
+                --jq ".jobs[] | select(.name == \"$context\") | .conclusion")
+              if [ "$result" = success ]; then
+                report "$context" success "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run"
+              else
+                report "$context" failure "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run"
+                failed=1
+              fi
+            done
+          done
+          exit "$failed"
